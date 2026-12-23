@@ -3,7 +3,9 @@ package net.itsthesky.disky5.descriptors.channels;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.ThreadMember;
+import net.dv8tion.jda.api.entities.channel.attribute.IThreadContainer;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
+import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.requests.RestAction;
 import net.itsthesky.disky5.annotations.Condition;
 import net.itsthesky.disky5.annotations.ConditionType;
@@ -93,14 +95,43 @@ public final class ThreadChannelType {
     @Documentation(
             name = "Thread Start Message",
             description = {
-                "The message this thread started from. Fetched online, so it requires 'await'.",
-                "For a forum post, this is the post's first message."
+                "The first message of a forum or media post. Fetched online, so it requires 'await'.",
+                "It only exists for posts: for a thread created from a message of a text channel, use 'parent message of'."
             },
             examples = "await set {_message} to start message of event-channel",
             since = "5.0.0-a1"
     )
     public static RestAction<Message> startMessage(ThreadChannel channel) {
         return channel.retrieveStartMessage();
+    }
+
+    @Property.Retrieve("parent message")
+    @Documentation(
+            name = "Thread Parent Message",
+            description = {
+                "The message this thread was created from, in the parent channel. Fetched online, so it requires 'await'.",
+                "For a thread created without a message, this is the notice Discord posts in the parent channel. "
+                    + "A forum or media post has none: use 'start message of' instead."
+            },
+            examples = "await set {_message} to parent message of event-channel",
+            since = "5.0.0-b3"
+    )
+    public static RestAction<Message> parentMessage(ThreadChannel channel) {
+        if (!(channel.getParentChannel() instanceof MessageChannel))
+            throw new IllegalStateException("'" + channel.getName() + "' is a forum post, it has no parent message; "
+                + "use 'start message of' instead");
+        return channel.retrieveParentMessage();
+    }
+
+    @Property("parent channel")
+    @Documentation(
+            name = "Thread Parent Channel",
+            description = "The channel this thread belongs to: a text, news, forum or media channel.",
+            examples = "send \"%name of parent channel of event-channel%\"",
+            since = "5.0.0-b3"
+    )
+    public static IThreadContainer parentChannel(ThreadChannel channel) {
+        return channel.getParentChannel();
     }
 
     @Condition(property = "public", type = ConditionType.BE)

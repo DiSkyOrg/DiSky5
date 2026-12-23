@@ -1438,6 +1438,8 @@ syntax threadchannel/threadchannel-discord-owner | kind=PROPERTY | name=discord 
 syntax threadchannel/threadchannel-lock-thread | kind=EFFECT | name=lock thread | return=- | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=false, restBacked=true, retrieveOnly=false] | patterns=lock [the] [thread] %threadchannel% [(due to|because of|with [the] reason) %-string%]
 syntax threadchannel/threadchannel-locked | kind=PROPERTY | name=locked | return=boolean | modes=SET | shared=false | writeOnly=false | async=AsyncInfo[awaitable=true, restBacked=true, retrieveOnly=false] | patterns=[the] [discord] locked of %threadchannel% ;; %threadchannel%'s [discord] locked
 syntax threadchannel/threadchannel-message-count | kind=PROPERTY | name=message count | return=number | modes= | shared=false | writeOnly=false | patterns=[the] [discord] message count of %threadchannel% ;; %threadchannel%'s [discord] message count
+syntax threadchannel/threadchannel-parent-channel | kind=PROPERTY | name=parent channel | return=threadcontainer | modes= | shared=false | writeOnly=false | patterns=[the] [discord] parent channel of %threadchannel% ;; %threadchannel%'s [discord] parent channel
+syntax threadchannel/threadchannel-parent-message | kind=PROPERTY | name=parent message | return=message | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=true, restBacked=false, retrieveOnly=true] | patterns=[the] [discord] parent message of %threadchannel% ;; %threadchannel%'s [discord] parent message
 syntax threadchannel/threadchannel-public | kind=CONDITION | name=public | return=- | modes= | shared=false | writeOnly=false | patterns=%threadchannels% (is|are) public
 syntax threadchannel/threadchannel-start-message | kind=PROPERTY | name=start message | return=message | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=true, restBacked=false, retrieveOnly=true] | patterns=[the] [discord] start message of %threadchannel% ;; %threadchannel%'s [discord] start message
 syntax threadchannel/threadchannel-thread-channel-with-id | kind=GETTER | name=thread channel with id | return=threadchannel | modes= | shared=false | writeOnly=false | patterns=thread channel with id %string% [(with|using) [the] [bot] %-bot%]
@@ -1625,6 +1627,7 @@ type textinput | name=Text Input | values=
 type textinputstyle | name=TextInputStyle | values=
 type threadaction | name=Thread Builder | values=
 type threadchannel | name=Threadchannel | values=
+type threadcontainer | name=Threadcontainer | values=
 type thumbnail | name=Thumbnail | values=
 type timespan | name=Timespan | values=
 type triggerconfig | name=AutoMod Trigger Config | values=

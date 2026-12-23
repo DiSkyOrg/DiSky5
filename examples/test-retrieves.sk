@@ -68,8 +68,12 @@ on message receive seen by "test-bot":
         await set {_members::*} to thread members of {_t}
         post "thread members: %size of {_members::*}%" to event-channel
 
-        await set {_start} to start message of {_t}
-        post "start message: %discord content of {_start}%" to event-channel
+        post "parent channel: %name of (parent channel of {_t})%" to event-channel
+
+        set {_b2} to a new thread builder named "from-message" from event-message
+        await set {_t2} to the build result of {_b2}
+        await set {_parent} to parent message of {_t2}
+        post "parent message: %discord content of {_parent}%" to event-channel
 
     if discord content of event-message is "!event-retrieves":
         set {_e} to scheduled event with id "000000000000000000" in event-guild
