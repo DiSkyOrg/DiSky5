@@ -10,7 +10,7 @@ import net.dv8tion.jda.api.entities.ScheduledEvent;
 import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.entities.Webhook;
 import net.dv8tion.jda.api.entities.channel.Channel;
-import net.dv8tion.jda.api.entities.channel.forums.ForumTag;
+import net.dv8tion.jda.api.entities.channel.forums.BaseForumTag;
 import net.dv8tion.jda.api.entities.emoji.Emoji;
 import net.dv8tion.jda.api.entities.messages.MessagePoll;
 import net.dv8tion.jda.api.entities.sticker.Sticker;
@@ -58,7 +58,7 @@ public final class Conversions {
             case Role role -> role.getName();
             case ScheduledEvent event -> event.getName();
             case Webhook webhook -> webhook.getName();
-            case ForumTag tag -> tag.getName();
+            case BaseForumTag tag -> tag.getName();
             case Sticker sticker -> sticker.getName();
             case Activity activity -> activity.getName();
             case Message.Attachment attachment -> attachment.getUrl();

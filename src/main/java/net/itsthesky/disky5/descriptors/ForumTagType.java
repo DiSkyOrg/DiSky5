@@ -2,6 +2,8 @@ package net.itsthesky.disky5.descriptors;
 
 import net.dv8tion.jda.api.entities.channel.forums.ForumTag;
 import net.dv8tion.jda.api.entities.emoji.EmojiUnion;
+import net.itsthesky.disky5.annotations.Condition;
+import net.itsthesky.disky5.annotations.ConditionType;
 import net.itsthesky.disky5.annotations.Property;
 import net.itsthesky.disky5.annotations.SkriptType;
 import net.itsthesky.disky5.annotations.docs.Documentation;
@@ -19,6 +21,17 @@ public final class ForumTagType {
     )
     public static @Nullable EmojiUnion tagEmote(ForumTag tag) {
         return tag.getEmoji();
+    }
+
+    @Condition(property = "moderated", type = ConditionType.BE)
+    @Documentation(
+            name = "Forum Tag is Moderated",
+            description = "Whether only members who can manage threads may apply this tag.",
+            examples = "if {_tag} is moderated:",
+            since = "5.0.0-b3"
+    )
+    public static boolean moderated(ForumTag tag) {
+        return tag.isModerated();
     }
 
     @Property(value = "name", shared = true)

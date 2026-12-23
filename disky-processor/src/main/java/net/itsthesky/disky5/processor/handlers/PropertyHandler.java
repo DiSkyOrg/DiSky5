@@ -208,7 +208,7 @@ public final class PropertyHandler implements DescriptorHandler {
             className, returnClass, Patterns.property(model.name()), ctx.codeName + "s"));
 
         if (pureRest)
-            cls.addMethod(buildPureRestInit(model.name()));
+            cls.addMethod(buildPureRestInit(model.name(), changeable));
 
         cls.addMethod(buildSingleConvert(model, jdaClass, returnClass, descriptorClass, writeOnly));
         if (model.retrieve() != null)
@@ -302,7 +302,7 @@ public final class PropertyHandler implements DescriptorHandler {
             className, elementClass, Patterns.property(model.name()), ctx.codeName + "s"));
 
         if (pureRest)
-            cls.addMethod(buildPureRestInit(model.name()));
+            cls.addMethod(buildPureRestInit(model.name(), changeable));
 
         cls.addMethod(buildMultiGet(ctx, model, jdaClass, elementClass, elementArray, descriptorClass, writeOnly));
 
@@ -517,7 +517,7 @@ public final class PropertyHandler implements DescriptorHandler {
         return TypeUtils.isArray(TypeUtils.paramType(mutator.getParameters().get(1).asType().toString()));
     }
 
-    private static MethodSpec buildPureRestInit(String propName) {
+    private static MethodSpec buildPureRestInit(String propName, boolean changeable) {
         return MethodSpec.methodBuilder("init")
             .addAnnotation(Override.class).addModifiers(Modifier.PUBLIC)
             .returns(boolean.class)
@@ -529,7 +529,8 @@ public final class PropertyHandler implements DescriptorHandler {
             .addParameter(ClassName.get("ch.njol.skript.lang", "SkriptParser", "ParseResult"), "parseResult")
             .beginControlFlow("if (!$T.isParsingInsideAwait())", SkriptTypes.DISKY_ASYNC)
             .addStatement("$T.error($S)", ClassName.get("ch.njol.skript", "Skript"),
-                "the '" + propName + "' property is online-only and requires 'await' to be read")
+                "the '" + propName + "' property is online-only and requires 'await' to be read"
+                    + (changeable ? " or changed" : ""))
             .addStatement("return false")
             .endControlFlow()
             .addStatement("return super.init(expressions, matchedPattern, isDelayed, parseResult)")

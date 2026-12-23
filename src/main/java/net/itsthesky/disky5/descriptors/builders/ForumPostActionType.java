@@ -13,6 +13,9 @@ import net.itsthesky.disky5.annotations.New;
 import net.itsthesky.disky5.annotations.Property;
 import net.itsthesky.disky5.annotations.SkriptType;
 import net.itsthesky.disky5.annotations.docs.Documentation;
+import net.itsthesky.disky5.api.forums.ForumTags;
+
+import java.util.List;
 
 @SkriptType(name = "forumpostaction", jda = ForumPostAction.class)
 @Documentation(
@@ -53,13 +56,25 @@ public final class ForumPostActionType {
     @Property.Setter("post tag")
     @Documentation(
         name = "Forum Post Builder Tag",
-        description = {"The tag applied to the post being built.",
-            "Only one tag can be set this way; multi-valued write-only properties are not supported yet."},
-        examples = {"set post tag of {_b} to first element of available tags of {_forum}"},
+        description = {"The tag applied to the post being built. Replaces the tags set before.",
+            "For several tags or tag names, use 'post tags'."},
+        examples = {"set post tag of {_b} to tag named \"help\" of {_forum}"},
         since = "5.0.0-a1")
     public static void setPostTag(ForumPostAction action, ForumTag value) {
         if (value != null)
             action.setTags(ForumTagSnowflake.fromId(value.getId()));
+    }
+
+    @Property.Setter("post tags")
+    @Documentation(
+        name = "Forum Post Builder Tags",
+        description = {"The tags applied to the post being built (5 at most): forum tags or tag names of its forum.",
+            "Setting replaces them all."},
+        examples = {"set post tags of {_b} to \"help\" and \"bug\""},
+        since = "5.0.0-b3")
+    public static void setPostTags(ForumPostAction action, Object[] values) {
+        action.setTags(ForumTags.editApplied(action.getChannel().getAvailableTags(), List.of(),
+            ForumTags.Change.SET, values));
     }
 
     @Property.Setter("auto archive duration")

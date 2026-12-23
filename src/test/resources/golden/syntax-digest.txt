@@ -36,6 +36,7 @@ entity fileuploadinput | code=fileuploadinput | name=File Upload Input | parent=
 entity forumchannel | code=forumchannel | name=Forumchannel | parent=standardguildchannel | jda=net.dv8tion.jda.api.entities.channel.concrete.ForumChannel
 entity forumpostaction | code=forumpostaction | name=Forum Post Builder | parent=- | jda=net.dv8tion.jda.api.requests.restaction.ForumPostAction
 entity forumtag | code=forumtag | name=Forumtag | parent=- | jda=net.dv8tion.jda.api.entities.channel.forums.ForumTag
+entity forumtagbuilder | code=forumtagbuilder | name=Forum Tag Builder | parent=- | jda=net.dv8tion.jda.api.entities.channel.forums.ForumTagData
 entity guild | code=guild | name=Guild | parent=- | jda=net.dv8tion.jda.api.entities.Guild
 entity guildchannel | code=guildchannel | name=Guildchannel | parent=channel | jda=net.dv8tion.jda.api.entities.channel.middleman.GuildChannel
 entity guildsticker | code=guildsticker | name=Guildsticker | parent=sticker | jda=net.dv8tion.jda.api.entities.sticker.GuildSticker
@@ -59,6 +60,7 @@ entity overflow | code=overflow | name=Overflow Menu | parent=component | jda=ne
 entity pollanswer | code=pollanswer | name=Pollanswer | parent=- | jda=net.dv8tion.jda.api.entities.messages.MessagePoll.Answer
 entity pollanswerdata | code=pollanswerdata | name=Poll Answer Draft | parent=- | jda=net.itsthesky.disky5.api.polls.PollAnswerData
 entity pollbuilder | code=pollbuilder | name=Poll Builder | parent=- | jda=net.itsthesky.disky5.api.polls.PollBuilder
+entity postcontainer | code=postcontainer | name=Post Channel | parent=guildchannel | jda=net.dv8tion.jda.api.entities.channel.attribute.IPostContainer
 entity privatechannel | code=privatechannel | name=Privatechannel | parent=messagechannel | jda=net.dv8tion.jda.api.entities.channel.concrete.PrivateChannel
 entity radiogroup | code=radiogroup | name=Radio Group | parent=component | jda=net.itsthesky.disky5.api.components.RadioGroupBuilder
 entity role | code=role | name=Role | parent=- | jda=net.dv8tion.jda.api.entities.Role
@@ -1107,14 +1109,20 @@ syntax fileuploadinput/fileuploadinput-max-range | kind=PROPERTY | name=max rang
 syntax fileuploadinput/fileuploadinput-min-range | kind=PROPERTY | name=min range | return=number | modes=SET | shared=false | writeOnly=false | patterns=[the] [discord] min range of %fileuploadinput% ;; %fileuploadinput%'s [discord] min range
 syntax fileuploadinput/fileuploadinput-new-file-upload-input | kind=EXPRESSION | name=new file upload input | return=fileuploadinput | modes= | shared=false | writeOnly=false | patterns=(a|an|[a] new) file upload input [with] [the] id %string% (named|labeled|with [the] label) %string%
 syntax fileuploadinput/fileuploadinput-required | kind=PROPERTY | name=required | return=boolean | modes=SET | shared=false | writeOnly=false | patterns=[the] [discord] required of %fileuploadinput% ;; %fileuploadinput%'s [discord] required
+syntax forumchannel/forumchannel-default-layout | kind=PROPERTY | name=default layout | return=layout | modes=SET | shared=false | writeOnly=false | async=AsyncInfo[awaitable=true, restBacked=true, retrieveOnly=false] | patterns=[the] [discord] default layout of %forumchannel% ;; %forumchannel%'s [discord] default layout
 syntax forumchannel/forumchannel-forum-channel-with-id | kind=GETTER | name=forum channel with id | return=forumchannel | modes= | shared=false | writeOnly=false | patterns=forum channel with id %string% [(with|using) [the] [bot] %-bot%]
 syntax forumpostaction/forumpostaction-auto-archive-duration | kind=PROPERTY | name=auto archive duration | return=number | modes=SET | shared=false | writeOnly=true | patterns=[the] [discord] auto archive duration of %forumpostaction% ;; %forumpostaction%'s [discord] auto archive duration
 syntax forumpostaction/forumpostaction-new-forum-post-builder | kind=EXPRESSION | name=new forum post builder | return=forumpostaction | modes= | shared=false | writeOnly=false | patterns=(a|an|[a] new) [forum] post builder [(named|with [the] name)] %string% with [the] [message] [content] %string% in [the] [channel] %forumchannel/mediachannel%
 syntax forumpostaction/forumpostaction-post-tag | kind=PROPERTY | name=post tag | return=forumtag | modes=SET | shared=false | writeOnly=true | patterns=[the] [discord] post tag of %forumpostaction% ;; %forumpostaction%'s [discord] post tag
+syntax forumpostaction/forumpostaction-post-tags | kind=PROPERTY | name=post tags | return=object[] | modes=DELETE,SET | shared=false | writeOnly=true | patterns=[the] [discord] post tags of %forumpostaction% ;; %forumpostaction%'s [discord] post tags
 syntax forumpostaction/forumpostaction-result | kind=EXPRESSION | name=result | return=threadchannel | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=true, restBacked=true, retrieveOnly=true] | patterns=[the] (build|built) result of [the] %forumpostaction% ;; [the] built threadchannel [from] [the] %forumpostaction%
 syntax forumpostaction/forumpostaction-slowmode | kind=PROPERTY | name=slowmode | return=number | modes=SET | shared=false | writeOnly=true | patterns=[the] [discord] slowmode of %forumpostaction% ;; %forumpostaction%'s [discord] slowmode
+syntax forumtag/forumtag-moderated | kind=CONDITION | name=moderated | return=- | modes= | shared=false | writeOnly=false | patterns=%forumtags% (is|are) moderated
 syntax forumtag/forumtag-name | kind=PROPERTY | name=name | return=text | modes= | shared=true | writeOnly=false | patterns=[the] [discord] name of %forumtag% ;; %forumtag%'s [discord] name
 syntax forumtag/forumtag-tag-emote | kind=PROPERTY | name=tag emote | return=emojiunion | modes= | shared=false | writeOnly=false | patterns=[the] [discord] tag emote of %forumtag% ;; %forumtag%'s [discord] tag emote
+syntax forumtagbuilder/forumtagbuilder-name | kind=PROPERTY | name=name | return=text | modes= | shared=true | writeOnly=false | patterns=[the] [discord] name of %forumtagbuilder% ;; %forumtagbuilder%'s [discord] name
+syntax forumtagbuilder/forumtagbuilder-new-forum-tag | kind=EXPRESSION | name=new forum tag | return=forumtagbuilder | modes= | shared=false | writeOnly=false | patterns=(a|an|[a] new) forum tag named %string% [with [the] emoji %-emote/emojis/string%]
+syntax forumtagbuilder/forumtagbuilder-new-moderated-forum-tag | kind=EXPRESSION | name=new moderated forum tag | return=forumtagbuilder | modes= | shared=false | writeOnly=false | patterns=(a|an|[a] new) moderated forum tag named %string% [with [the] emoji %-emote/emojis/string%]
 syntax guild/guild-active-threads | kind=PROPERTY | name=active threads | return=threadchannel[] | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=true, restBacked=false, retrieveOnly=true] | patterns=[the] [discord] active threads of %guild% ;; %guild%'s [discord] active threads
 syntax guild/guild-afk-channel | kind=PROPERTY | name=afk channel | return=voicechannel | modes=SET | shared=false | writeOnly=false | async=AsyncInfo[awaitable=true, restBacked=true, retrieveOnly=false] | patterns=[the] [discord] afk channel of %guild% ;; %guild%'s [discord] afk channel
 syntax guild/guild-afk-timeout | kind=PROPERTY | name=afk timeout | return=number | modes=SET | shared=false | writeOnly=false | async=AsyncInfo[awaitable=true, restBacked=true, retrieveOnly=false] | patterns=[the] [discord] afk timeout of %guild% ;; %guild%'s [discord] afk timeout
@@ -1249,7 +1257,7 @@ syntax message/message-mentioned-users | kind=PROPERTY | name=mentioned users | 
 syntax message/message-mentioned-voice-channels | kind=PROPERTY | name=mentioned voice channels | return=voicechannel[] | modes= | shared=false | writeOnly=false | patterns=[the] [discord] mentioned voice channels of %message% ;; %message%'s [discord] mentioned voice channels
 syntax message/message-message-with-id | kind=GETTER | name=message with id | return=message | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=true, restBacked=false, retrieveOnly=true] | patterns=message with id %string% (in|from) [the] [text] [channel] %messagechannel%
 syntax message/message-pin | kind=EFFECT | name=pin | return=- | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=false, restBacked=true, retrieveOnly=false] | patterns=pin [the] [message] %message%
-syntax message/message-pinned | kind=CONDITION | name=pinned | return=- | modes= | shared=false | writeOnly=false | patterns=%messages% (is|are) pinned
+syntax message/message-pinned | kind=CONDITION | name=pinned | return=- | modes= | shared=false | writeOnly=false | patterns=%messages/threadchannels% (is|are) pinned
 syntax message/message-poll | kind=PROPERTY | name=poll | return=messagepoll | modes= | shared=false | writeOnly=false | patterns=[the] [discord] poll of %message% ;; %message%'s [discord] poll
 syntax message/message-publish | kind=EFFECT | name=publish | return=- | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=false, restBacked=true, retrieveOnly=false] | patterns=[discord] (publish|crosspost) [the] [message] %message%
 syntax message/message-purge | kind=EFFECT | name=purge | return=- | modes= | shared=false | writeOnly=false | patterns=purge [the] [message[s]] %messages%
@@ -1307,6 +1315,11 @@ syntax pollbuilder/pollbuilder-new-poll | kind=EXPRESSION | name=new poll | retu
 syntax pollbuilder/pollbuilder-poll-answer-drafts | kind=PROPERTY | name=poll answer drafts | return=pollanswerdata[] | modes=ADD,DELETE,REMOVE,SET | shared=false | writeOnly=false | patterns=[the] [discord] poll answer drafts of %pollbuilder% ;; %pollbuilder%'s [discord] poll answer drafts
 syntax pollbuilder/pollbuilder-poll-duration | kind=PROPERTY | name=poll duration | return=timespan | modes=SET | shared=false | writeOnly=false | patterns=[the] [discord] poll duration of %pollbuilder% ;; %pollbuilder%'s [discord] poll duration
 syntax pollbuilder/pollbuilder-poll-question | kind=PROPERTY | name=poll question | return=text | modes=SET | shared=false | writeOnly=false | patterns=[the] [discord] poll question of %pollbuilder% ;; %pollbuilder%'s [discord] poll question
+syntax postcontainer/postcontainer-default-reaction | kind=PROPERTY | name=default reaction | return=emoji | modes=DELETE,SET | shared=false | writeOnly=false | async=AsyncInfo[awaitable=true, restBacked=true, retrieveOnly=false] | patterns=[the] [discord] default reaction of %postcontainer% ;; %postcontainer%'s [discord] default reaction
+syntax postcontainer/postcontainer-default-sort-order | kind=PROPERTY | name=default sort order | return=sortorder | modes=SET | shared=false | writeOnly=false | async=AsyncInfo[awaitable=true, restBacked=true, retrieveOnly=false] | patterns=[the] [discord] default sort order of %postcontainer% ;; %postcontainer%'s [discord] default sort order
+syntax postcontainer/postcontainer-discord-tags | kind=PROPERTY | name=discord tags | return=forumtag[] | modes=ADD,DELETE,REMOVE,SET | shared=false | writeOnly=false | async=AsyncInfo[awaitable=true, restBacked=true, retrieveOnly=false] | patterns=[the] discord tags of %postcontainer% ;; %postcontainer%'s discord tags
+syntax postcontainer/postcontainer-is-tag-required | kind=CONDITION | name=is tag required | return=- | modes= | shared=false | writeOnly=false | patterns=%postcontainers% (is|are) tag required
+syntax postcontainer/postcontainer-tag-required | kind=PROPERTY | name=tag required | return=boolean | modes=SET | shared=false | writeOnly=false | async=AsyncInfo[awaitable=true, restBacked=true, retrieveOnly=false] | patterns=[the] [discord] tag required of %postcontainer% ;; %postcontainer%'s [discord] tag required
 syntax privatechannel/privatechannel-private-channel-user | kind=PROPERTY | name=private channel user | return=user | modes= | shared=false | writeOnly=false | patterns=[the] [discord] private channel user of %privatechannel% ;; %privatechannel%'s [discord] private channel user
 syntax radiogroup/radiogroup-custom-id | kind=PROPERTY | name=custom id | return=text | modes=SET | shared=false | writeOnly=false | patterns=[the] [discord] custom id of %radiogroup% ;; %radiogroup%'s [discord] custom id
 syntax radiogroup/radiogroup-description | kind=PROPERTY | name=description | return=text | modes=SET | shared=false | writeOnly=false | patterns=[the] [discord] description of %radiogroup% ;; %radiogroup%'s [discord] description
@@ -1435,15 +1448,21 @@ syntax threadaction/threadaction-slowmode | kind=PROPERTY | name=slowmode | retu
 syntax threadchannel/threadchannel-archive-thread | kind=EFFECT | name=archive thread | return=- | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=false, restBacked=true, retrieveOnly=false] | patterns=archive [the] [thread] %threadchannel% [(due to|because of|with [the] reason) %-string%]
 syntax threadchannel/threadchannel-archived | kind=PROPERTY | name=archived | return=boolean | modes=SET | shared=false | writeOnly=false | async=AsyncInfo[awaitable=true, restBacked=true, retrieveOnly=false] | patterns=[the] [discord] archived of %threadchannel% ;; %threadchannel%'s [discord] archived
 syntax threadchannel/threadchannel-discord-owner | kind=PROPERTY | name=discord owner | return=member | modes= | shared=false | writeOnly=false | patterns=[the] discord owner of %threadchannel% ;; %threadchannel%'s discord owner
+syntax threadchannel/threadchannel-discord-tags | kind=PROPERTY | name=discord tags | return=forumtag[] | modes=ADD,DELETE,REMOVE,SET | shared=false | writeOnly=false | async=AsyncInfo[awaitable=true, restBacked=true, retrieveOnly=false] | patterns=[the] discord tags of %threadchannel% ;; %threadchannel%'s discord tags
+syntax threadchannel/threadchannel-invitable | kind=PROPERTY | name=invitable | return=boolean | modes=SET | shared=false | writeOnly=false | async=AsyncInfo[awaitable=true, restBacked=true, retrieveOnly=false] | patterns=[the] [discord] invitable of %threadchannel% ;; %threadchannel%'s [discord] invitable
+syntax threadchannel/threadchannel-is-archived | kind=CONDITION | name=is archived | return=- | modes= | shared=false | writeOnly=false | patterns=%threadchannels% (is|are) archived
+syntax threadchannel/threadchannel-is-invitable | kind=CONDITION | name=is invitable | return=- | modes= | shared=false | writeOnly=false | patterns=%threadchannels% (is|are) invitable
+syntax threadchannel/threadchannel-is-locked | kind=CONDITION | name=is locked | return=- | modes= | shared=false | writeOnly=false | patterns=%threadchannels% (is|are) locked
 syntax threadchannel/threadchannel-lock-thread | kind=EFFECT | name=lock thread | return=- | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=false, restBacked=true, retrieveOnly=false] | patterns=lock [the] [thread] %threadchannel% [(due to|because of|with [the] reason) %-string%]
 syntax threadchannel/threadchannel-locked | kind=PROPERTY | name=locked | return=boolean | modes=SET | shared=false | writeOnly=false | async=AsyncInfo[awaitable=true, restBacked=true, retrieveOnly=false] | patterns=[the] [discord] locked of %threadchannel% ;; %threadchannel%'s [discord] locked
 syntax threadchannel/threadchannel-message-count | kind=PROPERTY | name=message count | return=number | modes= | shared=false | writeOnly=false | patterns=[the] [discord] message count of %threadchannel% ;; %threadchannel%'s [discord] message count
 syntax threadchannel/threadchannel-parent-channel | kind=PROPERTY | name=parent channel | return=threadcontainer | modes= | shared=false | writeOnly=false | patterns=[the] [discord] parent channel of %threadchannel% ;; %threadchannel%'s [discord] parent channel
 syntax threadchannel/threadchannel-parent-message | kind=PROPERTY | name=parent message | return=message | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=true, restBacked=false, retrieveOnly=true] | patterns=[the] [discord] parent message of %threadchannel% ;; %threadchannel%'s [discord] parent message
+syntax threadchannel/threadchannel-pinned | kind=PROPERTY | name=pinned | return=boolean | modes=SET | shared=false | writeOnly=false | async=AsyncInfo[awaitable=true, restBacked=true, retrieveOnly=false] | patterns=[the] [discord] pinned of %threadchannel% ;; %threadchannel%'s [discord] pinned
 syntax threadchannel/threadchannel-public | kind=CONDITION | name=public | return=- | modes= | shared=false | writeOnly=false | patterns=%threadchannels% (is|are) public
 syntax threadchannel/threadchannel-start-message | kind=PROPERTY | name=start message | return=message | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=true, restBacked=false, retrieveOnly=true] | patterns=[the] [discord] start message of %threadchannel% ;; %threadchannel%'s [discord] start message
 syntax threadchannel/threadchannel-thread-channel-with-id | kind=GETTER | name=thread channel with id | return=threadchannel | modes= | shared=false | writeOnly=false | patterns=thread channel with id %string% [(with|using) [the] [bot] %-bot%]
-syntax threadchannel/threadchannel-thread-members | kind=PROPERTY | name=thread members | return=member[] | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=true, restBacked=false, retrieveOnly=true] | patterns=[the] [discord] thread members of %threadchannel% ;; %threadchannel%'s [discord] thread members
+syntax threadchannel/threadchannel-thread-members | kind=PROPERTY | name=thread members | return=member[] | modes=ADD,REMOVE | shared=false | writeOnly=false | async=AsyncInfo[awaitable=true, restBacked=true, retrieveOnly=true] | patterns=[the] [discord] thread members of %threadchannel% ;; %threadchannel%'s [discord] thread members
 syntax threadchannel/threadchannel-unarchive-thread | kind=EFFECT | name=unarchive thread | return=- | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=false, restBacked=true, retrieveOnly=false] | patterns=unarchive [the] [thread] %threadchannel% [(due to|because of|with [the] reason) %-string%]
 syntax threadchannel/threadchannel-unlock-thread | kind=EFFECT | name=unlock thread | return=- | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=false, restBacked=true, retrieveOnly=false] | patterns=unlock [the] [thread] %threadchannel% [(due to|because of|with [the] reason) %-string%]
 syntax threadcontainer/threadcontainer-archived-private-threads | kind=PROPERTY | name=archived private threads | return=threadchannel[] | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=true, restBacked=false, retrieveOnly=true] | patterns=[the] [discord] archived private threads of %threadcontainer% ;; %threadcontainer%'s [discord] archived private threads
@@ -1555,6 +1574,7 @@ type date | name=Date | values=
 type dropdown | name=Dropdown | values=
 type embedbuilder | name=Embedbuilder | values=
 type embedfield | name=Embedfield | values=
+type emoji | name=Emoji | values=
 type emojiunion | name=EmojiUnion | values=
 type emote | name=Emote | values=
 type emotebuilder | name=Emote Builder | values=
@@ -1564,6 +1584,7 @@ type fileuploadinput | name=File Upload Input | values=
 type forumchannel | name=Forumchannel | values=
 type forumpostaction | name=Forum Post Builder | values=
 type forumtag | name=Forumtag | values=
+type forumtagbuilder | name=Forum Tag Builder | values=
 type guild | name=Guild | values=
 type guildchannel | name=Guildchannel | values=
 type guildsticker | name=Guildsticker | values=
@@ -1573,6 +1594,7 @@ type invite | name=Invite | values=
 type inviteaction | name=Invite Builder | values=
 type iwebhookcontainerunion | name=IWebhookContainerUnion | values=
 type keywordpreset | name=KeywordPreset | values=
+type layout | name=Layout | values=
 type logentry | name=Logentry | values=
 type mediagallery | name=Media Gallery | values=
 type member | name=Member | values=
@@ -1613,6 +1635,7 @@ type size | name=Size | values=
 type slashchoice | name=Slash Choice | values=
 type slashcommand | name=Slash Command | values=
 type slashoption | name=Slash Option | values=
+type sortorder | name=SortOrder | values=
 type spacing | name=Spacing | values=
 type stagechannel | name=Stagechannel | values=
 type stageinstance | name=StageInstance | values=

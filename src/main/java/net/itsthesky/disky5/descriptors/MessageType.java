@@ -3,6 +3,7 @@ package net.itsthesky.disky5.descriptors;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Message;
+import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.entities.MessageReaction;
 import net.dv8tion.jda.api.entities.MessageReference;
@@ -251,15 +252,20 @@ public final class MessageType {
         return m.isEdited();
     }
 
-    @Condition(property = "pinned", type = ConditionType.BE)
+    // Posts are handled here too: a second "is pinned" condition would be shadowed on a variable.
+    @Condition(patterns = {
+            "%messages/threadchannels% (is|are) pinned",
+            "%messages/threadchannels% (isn't|is not|aren't|are not) pinned"
+    }, negated = {1})
     @Documentation(
             name = "Message is Pinned",
-            description = "Whether the message is pinned in its channel.",
-            examples = "if event-message is pinned:",
+            description = "Whether the message is pinned in its channel, or the forum or media post is pinned in its forum.",
+            examples = {"if event-message is pinned:", "if event-threadchannel is pinned:"},
             since = "5.0.0-a1"
     )
-    public static boolean pinned(Message m) {
-        return m.isPinned();
+    public static boolean pinned(Object target) {
+        return target instanceof Message m ? m.isPinned()
+                : target instanceof ThreadChannel thread && thread.isPinned();
     }
 
     @Condition(property = "ephemeral", type = ConditionType.BE)

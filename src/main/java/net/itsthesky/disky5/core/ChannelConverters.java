@@ -1,6 +1,7 @@
 package net.itsthesky.disky5.core;
 
 import net.dv8tion.jda.api.entities.channel.Channel;
+import net.dv8tion.jda.api.entities.channel.attribute.IPostContainer;
 import net.dv8tion.jda.api.entities.channel.attribute.ISlowmodeChannel;
 import net.dv8tion.jda.api.entities.channel.attribute.IThreadContainer;
 import net.dv8tion.jda.api.entities.channel.concrete.Category;
@@ -97,6 +98,11 @@ public final class ChannelConverters {
     @Converter
     public static @Nullable MediaChannel toMediaChannel(Channel channel) {
         return channel instanceof MediaChannel narrowed ? narrowed : null;
+    }
+
+    @Converter
+    public static @Nullable IPostContainer toPostContainer(Channel channel) {
+        return channel instanceof IPostContainer narrowed ? narrowed : null;
     }
 
     @Converter

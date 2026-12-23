@@ -1,0 +1,285 @@
+# Forums, media channels, forum tags, posts and threads (DiSky 5.0.0-b3).
+#
+# Type !b3-forums in a text channel of the test guild (the bot ignores other bots). Every step runs in
+# its own try block and logs one console line prefixed [forums]. Look for "FAIL".
+# The command only touches what it creates (two post channels, one text channel and their threads) and
+# destroys them at the end.
+#
+# Needs: Manage Channels, Manage Threads, Manage Messages, Create Posts, Create Private Threads,
+# Send Messages in Threads, View Channel. Forum and media channels may require a Community server.
+
+options:
+	bot: "test-bot"
+
+on message receive seen by {@bot}:
+	if discord content of event-message is "!b3-forums":
+		set {_guild} to event-guild
+
+		# ------------------------------------------------------------ setup
+		try:
+			set {_fb} to a new forum channel builder named "disky-b3-forum" in {_guild}
+			await set {_f} to the build result of {_fb}
+			send "[forums] PASS setup forum: %{_f}% (%discord id of {_f}%)" to console
+		catch {_e::*}:
+			send "[forums] FAIL setup forum: %{_e::*}%" to console
+			stop
+		try:
+			set {_mb} to a new media channel builder named "disky-b3-media" in {_guild}
+			await set {_m} to the build result of {_mb}
+			send "[forums] PASS setup media: %{_m}% (%discord id of {_m}%)" to console
+		catch {_e::*}:
+			send "[forums] FAIL setup media: %{_e::*}%" to console
+
+		# ------------------------------------------------------------ tags of a forum
+		try:
+			set {_new} to a new forum tag named "help" with emoji "❓"
+			await add {_new} to discord tags of {_f}
+			wait 1 second
+			send "[forums] PASS add new tag: %discord tags of {_f}% (built tag name: %name of {_new}%)" to console
+		catch {_e::*}:
+			send "[forums] FAIL add new tag: %{_e::*}%" to console
+		try:
+			await add a new moderated forum tag named "staff" and "bug" to discord tags of {_f}
+			wait 1 second
+			send "[forums] PASS add moderated tag and name: %discord tags of {_f}%" to console
+		catch {_e::*}:
+			send "[forums] FAIL add moderated tag and name: %{_e::*}%" to console
+		try:
+			set {_help} to tag named "HELP" of {_f}
+			send "[forums] PASS tag named: %{_help}%, emote %tag emote of {_help}%" to console
+			set {_staff} to tag named "staff" of {_f}
+			if {_staff} is moderated:
+				send "[forums] PASS moderated condition: %{_staff}% is moderated" to console
+			else:
+				send "[forums] FAIL moderated condition: %{_staff}% is not moderated" to console
+			if {_help} is moderated:
+				send "[forums] FAIL moderated condition: %{_help}% is moderated" to console
+			set {_none} to tag named "nope" of {_f}
+			if {_none} is set:
+				send "[forums] FAIL unknown tag: got %{_none}%" to console
+			else:
+				send "[forums] PASS unknown tag is none" to console
+		catch {_e::*}:
+			send "[forums] FAIL tag named: %{_e::*}%" to console
+		try:
+			await add a new forum tag named "shared" to discord tags of {_m}
+			wait 1 second
+			set {_shared} to tag named "shared" of {_m}
+			await add {_shared} to discord tags of {_f}
+			wait 1 second
+			send "[forums] PASS copy tag of another forum: media %discord tags of {_m}%, forum %discord tags of {_f}%" to console
+		catch {_e::*}:
+			send "[forums] FAIL copy tag of another forum: %{_e::*}%" to console
+		try:
+			await remove "shared" from discord tags of {_f}
+			wait 1 second
+			send "[forums] PASS remove tag: %discord tags of {_f}%" to console
+		catch {_e::*}:
+			send "[forums] FAIL remove tag: %{_e::*}%" to console
+		try:
+			await set discord tags of {_f} to "help", "bug", "idea", "question", "solved" and "other"
+			wait 1 second
+			set {_after} to tag named "help" of {_f}
+			send "[forums] PASS set tags: %discord tags of {_f}%, help kept its id: %discord id of {_help}% -> %discord id of {_after}%" to console
+		catch {_e::*}:
+			send "[forums] FAIL set tags: %{_e::*}%" to console
+		try:
+			await add "help" to discord tags of {_f}
+			await add a new forum tag named "HELP" to discord tags of {_f}
+			send "[forums] FAIL duplicate tag: accepted, %discord tags of {_f}%" to console
+		catch {_e::*}:
+			send "[forums] PASS duplicate tag refused: %{_e::*}%" to console
+
+		# ------------------------------------------------------------ forum settings
+		try:
+			await set tag required of {_f} to true
+			wait 1 second
+			if {_f} is tag required:
+				send "[forums] PASS tag required: %tag required of {_f}%" to console
+			else:
+				send "[forums] FAIL tag required: %tag required of {_f}%" to console
+			await set tag required of {_f} to false
+			wait 1 second
+			if {_f} isn't tag required:
+				send "[forums] PASS tag not required: %tag required of {_f}%" to console
+			else:
+				send "[forums] FAIL tag not required: %tag required of {_f}%" to console
+		catch {_e::*}:
+			send "[forums] FAIL tag required: %{_e::*}%" to console
+		try:
+			await set default sort order of {_f} to creation time
+			await set default layout of {_f} to gallery view
+			wait 1 second
+			send "[forums] PASS sort order and layout: %default sort order of {_f}% / %default layout of {_f}%" to console
+		catch {_e::*}:
+			send "[forums] FAIL sort order and layout: %{_e::*}%" to console
+		try:
+			await set default reaction of {_f} to "👍"
+			wait 1 second
+			send "[forums] PASS default reaction set: %default reaction of {_f}%" to console
+			await delete default reaction of {_f}
+			wait 1 second
+			if default reaction of {_f} is set:
+				send "[forums] FAIL default reaction delete: %default reaction of {_f}%" to console
+			else:
+				send "[forums] PASS default reaction deleted" to console
+		catch {_e::*}:
+			send "[forums] FAIL default reaction: %{_e::*}%" to console
+
+		# ------------------------------------------------------------ post builder
+		try:
+			set {_pb} to a new forum post builder named "disky-b3-post" with message "first post" in {_f}
+			set post tags of {_pb} to "help" and (tag named "bug" of {_f})
+			await set {_post} to the build result of {_pb}
+			wait 1 second
+			send "[forums] PASS post with several tags: %{_post}% has %discord tags of {_post}%" to console
+		catch {_e::*}:
+			send "[forums] FAIL post with several tags: %{_e::*}%" to console
+		try:
+			set {_pb2} to a new forum post builder named "disky-b3-post-2" with message "second post" in {_f}
+			set post tag of {_pb2} to tag named "idea" of {_f}
+			await set {_post2} to the build result of {_pb2}
+			wait 1 second
+			send "[forums] PASS post with one tag: %discord tags of {_post2}%" to console
+		catch {_e::*}:
+			send "[forums] FAIL post with one tag: %{_e::*}%" to console
+
+		# ------------------------------------------------------------ applied tags
+		try:
+			await add "idea" to discord tags of {_post}
+			wait 1 second
+			send "[forums] PASS thread add tag: %discord tags of {_post}%" to console
+			await remove "help" from discord tags of {_post}
+			wait 1 second
+			send "[forums] PASS thread remove tag: %discord tags of {_post}%" to console
+			await set discord tags of {_post} to "question" and (tag named "solved" of {_f})
+			wait 1 second
+			send "[forums] PASS thread set tags: %discord tags of {_post}%" to console
+			await delete discord tags of {_post}
+			wait 1 second
+			send "[forums] PASS thread delete tags: %size of discord tags of {_post}% left" to console
+		catch {_e::*}:
+			send "[forums] FAIL thread tags: %{_e::*}%" to console
+		try:
+			await set discord tags of {_post} to "help", "bug", "idea", "question", "solved" and "other"
+			send "[forums] FAIL six tags: accepted, %discord tags of {_post}%" to console
+		catch {_e::*}:
+			send "[forums] PASS six tags refused: %{_e::*}%" to console
+		try:
+			await add "missing" to discord tags of {_post}
+			send "[forums] FAIL unknown applied tag: accepted" to console
+		catch {_e::*}:
+			send "[forums] PASS unknown applied tag refused: %{_e::*}%" to console
+
+		# ------------------------------------------------------------ pinned, archived, locked
+		try:
+			await set pinned of {_post} to true
+			wait 1 second
+			if {_post} is pinned:
+				send "[forums] PASS post pinned: %pinned of {_post}%" to console
+			else:
+				send "[forums] FAIL post pinned: %pinned of {_post}%" to console
+			await set pinned of {_post} to false
+			wait 1 second
+			if {_post} isn't pinned:
+				send "[forums] PASS post unpinned: %pinned of {_post}%" to console
+			else:
+				send "[forums] FAIL post unpinned: %pinned of {_post}%" to console
+		catch {_e::*}:
+			send "[forums] FAIL post pinned: %{_e::*}%" to console
+		try:
+			await set {_start} to start message of {_post}
+			pin {_start}
+			wait 1 second
+			await set {_pinnedmsg} to message with id (discord id of {_start}) in {_post}
+			if {_pinnedmsg} is pinned:
+				send "[forums] PASS message still 'is pinned': %discord content of {_pinnedmsg}%" to console
+			else:
+				send "[forums] FAIL message 'is pinned': %discord content of {_pinnedmsg}%" to console
+		catch {_e::*}:
+			send "[forums] FAIL message 'is pinned': %{_e::*}%" to console
+		try:
+			if {_post} is archived:
+				send "[forums] FAIL archived: a fresh post is archived" to console
+			else if {_post} is locked:
+				send "[forums] FAIL locked: a fresh post is locked" to console
+			else:
+				send "[forums] PASS fresh post: archived %archived of {_post}%, locked %locked of {_post}%" to console
+			lock {_post}
+			wait 1 second
+			if {_post} is locked:
+				send "[forums] PASS locked condition: %locked of {_post}%" to console
+			else:
+				send "[forums] FAIL locked condition: %locked of {_post}%" to console
+			archive {_post}
+			wait 1 second
+			if {_post} is archived:
+				send "[forums] PASS archived condition: %archived of {_post}%" to console
+			else:
+				send "[forums] FAIL archived condition: %archived of {_post}%" to console
+		catch {_e::*}:
+			send "[forums] FAIL archived / locked: %{_e::*}%" to console
+
+		# ------------------------------------------------------------ media posts
+		try:
+			await add "alpha" and "beta" to discord tags of {_m}
+			wait 1 second
+			set {_mpb} to a new forum post builder named "disky-b3-media-post" with message "media post" in {_m}
+			set post tags of {_mpb} to "alpha"
+			await set {_mpost} to the build result of {_mpb}
+			wait 1 second
+			send "[forums] PASS media post: %discord tags of {_mpost}%" to console
+			await add "beta" to discord tags of {_mpost}
+			wait 1 second
+			send "[forums] PASS media post add tag keeps the first: %discord tags of {_mpost}%" to console
+		catch {_e::*}:
+			send "[forums] FAIL media post: %{_e::*}%" to console
+
+		# ------------------------------------------------------------ private thread
+		try:
+			set {_cb} to a new text channel builder named "disky-b3-text" in {_guild}
+			await set {_c} to the build result of {_cb}
+			set {_tb} to a new private thread builder named "disky-b3-private" in {_c}
+			await set {_t} to the build result of {_tb}
+			send "[forums] PASS setup private thread: %{_t}%" to console
+		catch {_e::*}:
+			send "[forums] FAIL setup private thread: %{_e::*}%" to console
+		try:
+			await set invitable of {_t} to false
+			wait 1 second
+			if {_t} isn't invitable:
+				send "[forums] PASS not invitable: %invitable of {_t}%" to console
+			else:
+				send "[forums] FAIL not invitable: %invitable of {_t}%" to console
+			await set invitable of {_t} to true
+			wait 1 second
+			if {_t} is invitable:
+				send "[forums] PASS invitable: %invitable of {_t}%" to console
+			else:
+				send "[forums] FAIL invitable: %invitable of {_t}%" to console
+		catch {_e::*}:
+			send "[forums] FAIL invitable: %{_e::*}%" to console
+		try:
+			await add event-member to thread members of {_t}
+			wait 1 second
+			await set {_members::*} to thread members of {_t}
+			send "[forums] PASS add thread member: %size of {_members::*}% members: %{_members::*}%" to console
+			await remove event-user from thread members of {_t}
+			wait 1 second
+			await set {_left::*} to thread members of {_t}
+			send "[forums] PASS remove thread user: %size of {_left::*}% members: %{_left::*}%" to console
+		catch {_e::*}:
+			send "[forums] FAIL thread members: %{_e::*}%" to console
+
+		# ------------------------------------------------------------ cleanup
+		try:
+			if {_t} is set:
+				destroy {_t}
+			if {_c} is set:
+				destroy {_c}
+			if {_m} is set:
+				destroy {_m}
+			destroy {_f}
+			send "[forums] PASS cleanup" to console
+		catch {_e::*}:
+			send "[forums] FAIL cleanup: %{_e::*}%" to console
