@@ -1,17 +1,23 @@
 package net.itsthesky.disky5.api.async;
 
 import ch.njol.skript.Skript;
+import ch.njol.skript.config.Node;
 import ch.njol.skript.effects.Delay;
 import ch.njol.skript.lang.Effect;
 import ch.njol.skript.lang.Trigger;
 import ch.njol.skript.lang.TriggerItem;
 import ch.njol.skript.timings.SkriptTimings;
 import ch.njol.skript.variables.Variables;
+import net.itsthesky.disky5.core.DiSkyRuntimeHandler;
 import org.bukkit.Bukkit;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.Nullable;
 
 public abstract class AsyncEffect extends Effect {
+
+    protected @Nullable Node errorNode() {
+        return null;
+    }
 
     @Override
     protected @Nullable TriggerItem walk(Event event) {
@@ -31,7 +37,7 @@ public abstract class AsyncEffect extends Effect {
             try {
                 execute(event);
             } catch (Throwable t) {
-                Skript.exception(t, "Uncaught exception in DiSky async effect: " + toString(event, true));
+                DiSkyRuntimeHandler.error(t, errorNode(), event);
             } finally {
                 DiSkyAsync.exitEvent(previous);
             }

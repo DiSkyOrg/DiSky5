@@ -1,6 +1,7 @@
 package net.itsthesky.disky5.api.async;
 
 import ch.njol.skript.Skript;
+import ch.njol.skript.config.Node;
 import net.itsthesky.disky5.api.syntax.ManualSyntax;
 import ch.njol.skript.doc.Description;
 import ch.njol.skript.doc.Examples;
@@ -29,6 +30,7 @@ import org.jetbrains.annotations.Nullable;
 public final class EffAwait extends AsyncEffect {
 
     private Effect inner;
+    private Node node;
 
     public static void register() {
         ManualSyntax.effect(EffAwait.class, "await <.+>");
@@ -50,8 +52,14 @@ public final class EffAwait extends AsyncEffect {
         if (inner instanceof AsyncEffect)
             Skript.warning("This effect is already async; 'await' is redundant here.");
 
+        node = getParser().getNode();
         getParser().setHasDelayBefore(Kleenean.TRUE);
         return true;
+    }
+
+    @Override
+    protected Node errorNode() {
+        return node;
     }
 
     @Override
