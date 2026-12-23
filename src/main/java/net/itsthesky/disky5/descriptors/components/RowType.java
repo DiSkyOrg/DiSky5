@@ -16,7 +16,7 @@ import java.util.List;
 @SkriptType(name = "row", jda = RowBuilder.class, parent = ComponentType.class)
 @Documentation(
     name = "Component Row",
-    description = {"A horizontal line of components on a message: up to 5 buttons, or one dropdown.",
+    description = {"A horizontal line of components on a message: up to 5 buttons and overflow menus, or one dropdown.",
         "You rarely need one: adding a button or a dropdown straight to a message builder puts it in a "
             + "row for you. Build a row yourself to control exactly which buttons share a line."},
     since = "5.0.0-a1")
@@ -47,12 +47,12 @@ public final class RowType {
     @Property("components")
     @Documentation(
         name = "Components",
-        description = {"The components inside a row, a container, a section, a modal or a message builder.",
+        description = {"The components inside a row, a container, a section, a collapsible item, a modal or a message builder.",
             "Add a component to it; the component is copied at that moment. Remove one by its unique id.",
             "'components of' is optional when adding: 'add {_button} to {_container}' does the same, and a text added "
                 + "that way becomes a text display. A message builder also takes embeds and file uploads directly.",
             "On a message builder, a bare button joins the last row of buttons when it has room, a bare "
-                + "dropdown gets a row of its own, and any container, section, text display, separator, "
+                + "dropdown gets a row of its own, and any container, collapsible, section, overflow menu, text display, separator, "
                 + "media gallery or file display switches the message to components V2 (no content, no embed)."},
         examples = {"add {_button} to components of {_message}",
             "add {_button} to {_message}",

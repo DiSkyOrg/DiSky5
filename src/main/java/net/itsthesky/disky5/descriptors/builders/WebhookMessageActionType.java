@@ -101,7 +101,7 @@ public final class WebhookMessageActionType {
             throw new IllegalStateException("this message has no content, no embed, no attachment and "
                 + "no component; Discord refuses an empty message");
         if (action.isUsingComponentsV2() && ((content != null && !content.isEmpty()) || !action.getEmbeds().isEmpty()))
-            throw new IllegalStateException("a message holding a container, section, text display, separator, "
+            throw new IllegalStateException("a message holding a container, collapsible, section, overflow menu, text display, separator, "
                 + "media gallery or file display cannot carry content or embeds; put the text in a text display");
         if (!action.getAttachments().isEmpty())
             action.setFiles(MessagePayloads.materialize(action.getAttachments()));

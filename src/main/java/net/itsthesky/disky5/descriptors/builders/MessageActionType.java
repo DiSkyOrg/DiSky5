@@ -104,10 +104,10 @@ public final class MessageActionType {
             throw new IllegalStateException("this message has no content, no embed, no attachment, "
                 + "no component and no poll; Discord refuses an empty message");
         if (action.isUsingComponentsV2() && ((content != null && !content.isEmpty()) || !action.getEmbeds().isEmpty()))
-            throw new IllegalStateException("a message holding a container, section, text display, separator, "
+            throw new IllegalStateException("a message holding a container, collapsible, section, overflow menu, text display, separator, "
                 + "media gallery or file display cannot carry content or embeds; put the text in a text display");
         if (action.isUsingComponentsV2() && action.getPoll() != null)
-            throw new IllegalStateException("a message holding a container, section, text display, separator, "
+            throw new IllegalStateException("a message holding a container, collapsible, section, overflow menu, text display, separator, "
                 + "media gallery or file display cannot carry a poll");
         if (!action.getAttachments().isEmpty())
             action.setFiles(MessagePayloads.materialize(action.getAttachments()));

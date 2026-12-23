@@ -2,7 +2,7 @@ package net.itsthesky.disky5.api.components;
 
 import net.dv8tion.jda.api.components.separator.Separator;
 
-public final class SeparatorBuilder implements MessageTopLevelBuilder<Separator>, ContainerChildBuilder<Separator> {
+public final class SeparatorBuilder implements MessageTopLevelBuilder<Separator>, ContainerChildBuilder<Separator>, CollapsibleChildBuilder<Separator> {
 
     private boolean divider = true;
     private Separator.Spacing spacing;

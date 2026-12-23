@@ -3,11 +3,12 @@ package net.itsthesky.disky5.api.components;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import net.dv8tion.jda.api.components.actionrow.ActionRowChildComponent;
 import net.dv8tion.jda.api.components.buttons.Button;
+import net.dv8tion.jda.api.components.overflowmenu.OverflowMenu;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public final class RowBuilder implements MessageTopLevelBuilder<ActionRow>, ContainerChildBuilder<ActionRow> {
+public final class RowBuilder implements MessageTopLevelBuilder<ActionRow>, ContainerChildBuilder<ActionRow>, CollapsibleChildBuilder<ActionRow> {
 
     public static final int MAX_BUTTONS = 5;
 
@@ -23,16 +24,16 @@ public final class RowBuilder implements MessageTopLevelBuilder<ActionRow>, Cont
 
     public void add(ComponentBuilder<?> child) {
         if (!(child instanceof RowChildBuilder<?> rowChild))
-            throw new IllegalArgumentException("a " + child + " cannot go in a row; only buttons and dropdowns can");
+            throw new IllegalArgumentException("a " + child + " cannot go in a row; only buttons, overflow menus and dropdowns can");
         add(rowChild.buildWithId());
     }
 
     public void add(ActionRowChildComponent component) {
-        if (component instanceof Button) {
-            if (components.stream().anyMatch(c -> !(c instanceof Button)))
+        if (isButtonLike(component)) {
+            if (!components.stream().allMatch(RowBuilder::isButtonLike))
                 throw new IllegalStateException("a row holding a dropdown cannot hold a button too");
             if (components.size() >= MAX_BUTTONS)
-                throw new IllegalStateException("a row holds at most " + MAX_BUTTONS + " buttons");
+                throw new IllegalStateException("a row holds at most " + MAX_BUTTONS + " buttons and overflow menus");
         } else if (!components.isEmpty()) {
             throw new IllegalStateException("a dropdown takes a whole row on its own");
         }
@@ -40,9 +41,13 @@ public final class RowBuilder implements MessageTopLevelBuilder<ActionRow>, Cont
     }
 
     public boolean accepts(ActionRowChildComponent component) {
-        return component instanceof Button
+        return isButtonLike(component)
             && components.size() < MAX_BUTTONS
-            && components.stream().allMatch(c -> c instanceof Button);
+            && components.stream().allMatch(RowBuilder::isButtonLike);
+    }
+
+    public static boolean isButtonLike(ActionRowChildComponent component) {
+        return component instanceof Button || component instanceof OverflowMenu;
     }
 
     public List<ActionRowChildComponent> components() { return components; }

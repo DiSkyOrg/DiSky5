@@ -2,7 +2,7 @@ package net.itsthesky.disky5.api.components;
 
 import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
 
-public final class TextDisplayBuilder implements MessageTopLevelBuilder<TextDisplay>, ContainerChildBuilder<TextDisplay> {
+public final class TextDisplayBuilder implements MessageTopLevelBuilder<TextDisplay>, ContainerChildBuilder<TextDisplay>, CollapsibleChildBuilder<TextDisplay> {
 
     private String content;
     private int uniqueId;

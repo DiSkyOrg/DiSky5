@@ -15,6 +15,9 @@ entity channel | code=channel | name=Channel | parent=- | jda=net.dv8tion.jda.ap
 entity channelaction | code=channelaction | name=Channel Builder | parent=- | jda=net.dv8tion.jda.api.requests.restaction.ChannelAction
 entity checkbox | code=checkbox | name=Checkbox | parent=component | jda=net.itsthesky.disky5.api.components.CheckboxBuilder
 entity checkboxgroup | code=checkboxgroup | name=Checkbox Group | parent=component | jda=net.itsthesky.disky5.api.components.CheckboxGroupBuilder
+entity collapsible | code=collapsible | name=Collapsible | parent=component | jda=net.itsthesky.disky5.api.components.CollapsibleBuilder
+entity collapsibleitem | code=collapsibleitem | name=Collapsible Item | parent=- | jda=net.itsthesky.disky5.api.components.CollapsibleItemBuilder
+entity colorpicker | code=colorpicker | name=Color Picker | parent=component | jda=net.itsthesky.disky5.api.components.ColorPickerBuilder
 entity component | code=component | name=Component | parent=- | jda=net.itsthesky.disky5.api.components.ComponentBuilder
 entity container | code=container | name=Container | parent=component | jda=net.itsthesky.disky5.api.components.ContainerBuilder
 entity containersection | code=containersection | name=Section | parent=component | jda=net.itsthesky.disky5.api.components.SectionBuilder
@@ -43,6 +46,8 @@ entity mediachannel | code=mediachannel | name=Mediachannel | parent=standardgui
 entity mediagallery | code=mediagallery | name=Media Gallery | parent=component | jda=net.itsthesky.disky5.api.components.MediaGalleryBuilder
 entity member | code=member | name=Member | parent=- | jda=net.dv8tion.jda.api.entities.Member
 entity mentionable | code=mentionable | name=Mentionable | parent=snowflake | jda=net.dv8tion.jda.api.entities.IMentionable
+entity menugroup | code=menugroup | name=Menu Group | parent=- | jda=net.itsthesky.disky5.api.components.MenuGroupBuilder
+entity menuitem | code=menuitem | name=Menu Item | parent=component | jda=net.itsthesky.disky5.api.components.MenuItemBuilder
 entity message | code=message | name=Message | parent=- | jda=net.dv8tion.jda.api.entities.Message
 entity messageaction | code=messageaction | name=Message Builder | parent=- | jda=net.dv8tion.jda.api.requests.restaction.MessageCreateAction
 entity messagechannel | code=messagechannel | name=Messagechannel | parent=channel | jda=net.dv8tion.jda.api.entities.channel.middleman.MessageChannel
@@ -50,6 +55,7 @@ entity messagecommand | code=messagecommand | name=Message Command | parent=appl
 entity messagepoll | code=messagepoll | name=Messagepoll | parent=- | jda=net.dv8tion.jda.api.entities.messages.MessagePoll
 entity modal | code=modal | name=Modal | parent=- | jda=net.itsthesky.disky5.api.components.ModalBuilder
 entity newschannel | code=newschannel | name=Newschannel | parent=standardguildmessagechannel | jda=net.dv8tion.jda.api.entities.channel.concrete.NewsChannel
+entity overflow | code=overflow | name=Overflow Menu | parent=component | jda=net.itsthesky.disky5.api.components.OverflowMenuBuilder
 entity pollanswer | code=pollanswer | name=Pollanswer | parent=- | jda=net.dv8tion.jda.api.entities.messages.MessagePoll.Answer
 entity pollanswerdata | code=pollanswerdata | name=Poll Answer Draft | parent=- | jda=net.itsthesky.disky5.api.polls.PollAnswerData
 entity pollbuilder | code=pollbuilder | name=Poll Builder | parent=- | jda=net.itsthesky.disky5.api.polls.PollBuilder
@@ -137,6 +143,7 @@ event-expr event-member-self-mute-event | pattern=(old|past|previous) [member] m
 event-expr event-member-self-mute-event | pattern=[member] mute[d] state | type=boolean
 event-expr event-member-timeout-event | pattern=(old|past|previous) [member] timeout end | type=date
 event-expr event-member-timeout-event | pattern=[member] timeout end | type=date
+event-expr event-menu-item-click | pattern=click[ed] (id|component id|item id) | type=text
 event-expr event-message-command | pattern=(execute|use)[d] [message] command | type=text
 event-expr event-message-command | pattern=[the] target message | type=message
 event-expr event-modal-received | pattern=receive[d] (id|modal) | type=text
@@ -508,6 +515,15 @@ event-value event-member-voice-leave-event | name=guild | type=guild | time=pres
 event-value event-member-voice-leave-event | name=joinedChannel | type=channel | time=past
 event-value event-member-voice-leave-event | name=leftChannel | type=channel | time=present
 event-value event-member-voice-leave-event | name=member | type=member | time=present
+event-value event-menu-item-click | name=bot | type=bot | time=present
+event-value event-menu-item-click | name=channel | type=channel | time=present
+event-value event-menu-item-click | name=componentId | type=text | time=present
+event-value event-menu-item-click | name=guild | type=guild | time=present
+event-value event-menu-item-click | name=member | type=member | time=present
+event-value event-menu-item-click | name=menuitem | type=menuitem | time=present
+event-value event-menu-item-click | name=message | type=message | time=present
+event-value event-menu-item-click | name=messageId | type=number | time=present
+event-value event-menu-item-click | name=user | type=user | time=present
 event-value event-message-command | name=bot | type=bot | time=present
 event-value event-message-command | name=channel | type=channel | time=present
 event-value event-message-command | name=guild | type=guild | time=present
@@ -867,6 +883,19 @@ syntax checkboxgroup/checkboxgroup-min-range | kind=PROPERTY | name=min range | 
 syntax checkboxgroup/checkboxgroup-new-checkbox-group | kind=EXPRESSION | name=new checkbox group | return=checkboxgroup | modes= | shared=false | writeOnly=false | patterns=(a|an|[a] new) checkbox group [with] [the] id %string% (named|labeled|with [the] label) %string%
 syntax checkboxgroup/checkboxgroup-options | kind=PROPERTY | name=options | return=text[] | modes=ADD,DELETE,REMOVE,SET | shared=false | writeOnly=false | patterns=[the] [discord] options of %checkboxgroup% ;; %checkboxgroup%'s [discord] options
 syntax checkboxgroup/checkboxgroup-required | kind=PROPERTY | name=required | return=boolean | modes=SET | shared=false | writeOnly=false | patterns=[the] [discord] required of %checkboxgroup% ;; %checkboxgroup%'s [discord] required
+syntax collapsible/collapsible-collapsible-items | kind=PROPERTY | name=collapsible items | return=collapsibleitem[] | modes=ADD,DELETE,SET | shared=false | writeOnly=false | patterns=[the] [discord] collapsible items of %collapsible% ;; %collapsible%'s [discord] collapsible items
+syntax collapsible/collapsible-new-collapsible | kind=EXPRESSION | name=new collapsible | return=collapsible | modes= | shared=false | writeOnly=false | patterns=(a|an|[a] new) collapsible [with [the] item[s] %-collapsibleitems%]
+syntax collapsibleitem/collapsibleitem-components | kind=PROPERTY | name=components | return=component[] | modes=ADD,DELETE,REMOVE,SET | shared=false | writeOnly=false | patterns=[the] components of %collapsibleitem% ;; %collapsibleitem%'s components
+syntax collapsibleitem/collapsibleitem-description | kind=PROPERTY | name=description | return=text | modes=SET | shared=false | writeOnly=false | patterns=[the] [discord] description of %collapsibleitem% ;; %collapsibleitem%'s [discord] description
+syntax collapsibleitem/collapsibleitem-expanded | kind=PROPERTY | name=expanded | return=boolean | modes=SET | shared=false | writeOnly=false | patterns=[the] [discord] expanded of %collapsibleitem% ;; %collapsibleitem%'s [discord] expanded
+syntax collapsibleitem/collapsibleitem-label | kind=PROPERTY | name=label | return=text | modes=SET | shared=false | writeOnly=false | patterns=[the] [discord] label of %collapsibleitem% ;; %collapsibleitem%'s [discord] label
+syntax collapsibleitem/collapsibleitem-new-collapsible-item | kind=EXPRESSION | name=new collapsible item | return=collapsibleitem | modes= | shared=false | writeOnly=false | patterns=(a|an|[a] new) collapsible item (named|labeled|titled|with [the] label) %string% [with [the] description %-string%] [with [the] component[s] %-components%]
+syntax colorpicker/colorpicker-custom-id | kind=PROPERTY | name=custom id | return=text | modes=SET | shared=false | writeOnly=false | patterns=[the] [discord] custom id of %colorpicker% ;; %colorpicker%'s [discord] custom id
+syntax colorpicker/colorpicker-default-color | kind=PROPERTY | name=default color | return=color | modes=SET | shared=false | writeOnly=false | patterns=[the] [discord] default color of %colorpicker% ;; %colorpicker%'s [discord] default color
+syntax colorpicker/colorpicker-description | kind=PROPERTY | name=description | return=text | modes=SET | shared=false | writeOnly=false | patterns=[the] [discord] description of %colorpicker% ;; %colorpicker%'s [discord] description
+syntax colorpicker/colorpicker-label | kind=PROPERTY | name=label | return=text | modes=SET | shared=false | writeOnly=false | patterns=[the] [discord] label of %colorpicker% ;; %colorpicker%'s [discord] label
+syntax colorpicker/colorpicker-new-color-picker | kind=EXPRESSION | name=new color picker | return=colorpicker | modes= | shared=false | writeOnly=false | patterns=(a|an|[a] new) colo[u]r picker [with] [the] id %string% (named|labeled|with [the] label) %string%
+syntax colorpicker/colorpicker-required | kind=PROPERTY | name=required | return=boolean | modes=SET | shared=false | writeOnly=false | patterns=[the] [discord] required of %colorpicker% ;; %colorpicker%'s [discord] required
 syntax component/component-unique-id | kind=PROPERTY | name=unique id | return=number | modes=SET | shared=false | writeOnly=false | patterns=[the] [discord] unique id of %component% ;; %component%'s [discord] unique id
 syntax container/container-accent-color | kind=PROPERTY | name=accent color | return=color | modes=SET | shared=false | writeOnly=false | patterns=[the] [discord] accent color of %container% ;; %container%'s [discord] accent color
 syntax container/container-components | kind=PROPERTY | name=components | return=component[] | modes=ADD,DELETE,REMOVE,SET | shared=false | writeOnly=false | patterns=[the] components of %container% ;; %container%'s components
@@ -1017,6 +1046,7 @@ syntax event/event-member-self-mute-event | kind=EVENT | name=Member Self Mute E
 syntax event/event-member-timeout-event | kind=EVENT | name=Member Timeout Event | return=- | modes= | shared=false | writeOnly=false | patterns=member time[ ]out[ed]
 syntax event/event-member-voice-join-event | kind=EVENT | name=Member Voice Join Event | return=- | modes= | shared=false | writeOnly=false | patterns=[member] voice [channel] join
 syntax event/event-member-voice-leave-event | kind=EVENT | name=Member Voice Leave Event | return=- | modes= | shared=false | writeOnly=false | patterns=[member] voice [channel] leave
+syntax event/event-menu-item-click | kind=EVENT | name=Menu Item Click | return=- | modes= | shared=false | writeOnly=false | patterns=menu item click[ed] ;; overflow menu click[ed]
 syntax event/event-message-command | kind=EVENT | name=Message Command | return=- | modes= | shared=false | writeOnly=false | patterns=message command [receive[d]]
 syntax event/event-message-delete | kind=EVENT | name=Message Delete | return=- | modes= | shared=false | writeOnly=false | patterns=message delete[d] ;; [discord] message delete[d]
 syntax event/event-message-edit | kind=EVENT | name=Message Edit | return=- | modes= | shared=false | writeOnly=false | patterns=message edit[ed] ;; [discord] message edit[ed]
@@ -1180,6 +1210,18 @@ syntax member/member-undeafen | kind=EFFECT | name=undeafen | return=- | modes= 
 syntax member/member-unmute | kind=EFFECT | name=unmute | return=- | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=false, restBacked=true, retrieveOnly=false] | patterns=[voice] un[ |-]mute [the] [member] %member% [(due to|because of|with [the] reason) %-string%]
 syntax member/member-voice-channel | kind=PROPERTY | name=voice channel | return=audiochannel | modes= | shared=false | writeOnly=false | patterns=[the] [discord] voice channel of %member% ;; %member%'s [discord] voice channel
 syntax mentionable/mentionable-mention-tag | kind=PROPERTY | name=mention tag | return=text | modes= | shared=false | writeOnly=false | patterns=[the] [discord] mention tag of %mentionable% ;; %mentionable%'s [discord] mention tag
+syntax menugroup/menugroup-label | kind=PROPERTY | name=label | return=text | modes=SET | shared=false | writeOnly=false | patterns=[the] [discord] label of %menugroup% ;; %menugroup%'s [discord] label
+syntax menugroup/menugroup-menu-items | kind=PROPERTY | name=menu items | return=menuitem[] | modes=ADD,DELETE,SET | shared=false | writeOnly=false | patterns=[the] [discord] menu items of %menugroup% ;; %menugroup%'s [discord] menu items
+syntax menugroup/menugroup-new-menu-group | kind=EXPRESSION | name=new menu group | return=menugroup | modes= | shared=false | writeOnly=false | patterns=(a|an|[a] new) [overflow] menu group [(named|labeled|with [the] label) %-string%] [with [the] item[s] %-menuitems%]
+syntax menuitem/menuitem-custom-id | kind=PROPERTY | name=custom id | return=text | modes=SET | shared=false | writeOnly=false | patterns=[the] [discord] custom id of %menuitem% ;; %menuitem%'s [discord] custom id
+syntax menuitem/menuitem-description | kind=PROPERTY | name=description | return=text | modes=SET | shared=false | writeOnly=false | patterns=[the] [discord] description of %menuitem% ;; %menuitem%'s [discord] description
+syntax menuitem/menuitem-disabled | kind=PROPERTY | name=disabled | return=boolean | modes=SET | shared=false | writeOnly=false | patterns=[the] [discord] disabled of %menuitem% ;; %menuitem%'s [discord] disabled
+syntax menuitem/menuitem-emoji | kind=PROPERTY | name=emoji | return=text | modes=SET | shared=false | writeOnly=false | patterns=[the] [discord] emoji of %menuitem% ;; %menuitem%'s [discord] emoji
+syntax menuitem/menuitem-label | kind=PROPERTY | name=label | return=text | modes=SET | shared=false | writeOnly=false | patterns=[the] [discord] label of %menuitem% ;; %menuitem%'s [discord] label
+syntax menuitem/menuitem-new-link-menu-item | kind=EXPRESSION | name=new link menu item | return=menuitem | modes= | shared=false | writeOnly=false | patterns=(a|an|[a] new) link menu item [with] [the] url %string% (named|labeled|with [the] label) %string% [with [the] description %-string%] [with [the] emoji %-emote/string%]
+syntax menuitem/menuitem-new-menu-item | kind=EXPRESSION | name=new menu item | return=menuitem | modes= | shared=false | writeOnly=false | patterns=(a|an|[a] new) [%-menuitemstyle%] menu item [with] [the] id %string% (named|labeled|with [the] label) %string% [with [the] description %-string%] [with [the] emoji %-emote/string%]
+syntax menuitem/menuitem-style | kind=PROPERTY | name=style | return=style | modes=SET | shared=true | writeOnly=false | patterns=[the] [discord] style of %menuitem% ;; %menuitem%'s [discord] style
+syntax menuitem/menuitem-url | kind=PROPERTY | name=url | return=text | modes=SET | shared=false | writeOnly=false | patterns=[the] [discord] url of %menuitem% ;; %menuitem%'s [discord] url
 syntax message/message-a-poll | kind=CONDITION | name=[a] poll | return=- | modes= | shared=false | writeOnly=false | patterns=%messages% (has|have) [a] poll
 syntax message/message-a-voice-message | kind=CONDITION | name=[a] voice message | return=- | modes= | shared=false | writeOnly=false | patterns=%messages% (is|are) [a] voice message
 syntax message/message-channel | kind=PROPERTY | name=channel | return=messagechannel | modes= | shared=false | writeOnly=false | patterns=[the] [discord] channel of %message% ;; %message%'s [discord] channel
@@ -1250,6 +1292,8 @@ syntax modal/modal-custom-id | kind=PROPERTY | name=custom id | return=text | mo
 syntax modal/modal-new-modal | kind=EXPRESSION | name=new modal | return=modal | modes= | shared=false | writeOnly=false | patterns=(a|an|[a] new) modal [with] [the] id %string% (named|titled|with [the] title) %string%
 syntax modal/modal-title | kind=PROPERTY | name=title | return=text | modes=SET | shared=true | writeOnly=false | patterns=[the] [discord] title of %modal% ;; %modal%'s [discord] title
 syntax newschannel/newschannel-news-channel-with-id | kind=GETTER | name=news channel with id | return=newschannel | modes= | shared=false | writeOnly=false | patterns=news channel with id %string% [(with|using) [the] [bot] %-bot%]
+syntax overflow/overflow-menu-groups | kind=PROPERTY | name=menu groups | return=menugroup[] | modes=ADD,DELETE,SET | shared=false | writeOnly=false | patterns=[the] [discord] menu groups of %overflow% ;; %overflow%'s [discord] menu groups
+syntax overflow/overflow-new-overflow-menu | kind=EXPRESSION | name=new overflow menu | return=overflow | modes= | shared=false | writeOnly=false | patterns=(a|an|[a] new) overflow menu [with [the] item[s] %-menuitems%]
 syntax pollanswer/pollanswer-answer-emote | kind=PROPERTY | name=answer emote | return=emojiunion | modes= | shared=false | writeOnly=false | patterns=[the] [discord] answer emote of %pollanswer% ;; %pollanswer%'s [discord] answer emote
 syntax pollanswer/pollanswer-answer-id | kind=PROPERTY | name=answer id | return=text | modes= | shared=false | writeOnly=false | patterns=[the] [discord] answer id of %pollanswer% ;; %pollanswer%'s [discord] answer id
 syntax pollanswer/pollanswer-answer-self-voted | kind=PROPERTY | name=answer self voted | return=boolean | modes= | shared=false | writeOnly=false | patterns=[the] [discord] answer self voted of %pollanswer% ;; %pollanswer%'s [discord] answer self voted
@@ -1406,6 +1450,7 @@ syntax threadcontainer/threadcontainer-threads | kind=PROPERTY | name=threads | 
 syntax thumbnail/thumbnail-description | kind=PROPERTY | name=description | return=text | modes=SET | shared=false | writeOnly=false | patterns=[the] [discord] description of %thumbnail% ;; %thumbnail%'s [discord] description
 syntax thumbnail/thumbnail-new-thumbnail | kind=EXPRESSION | name=new thumbnail | return=thumbnail | modes= | shared=false | writeOnly=false | patterns=(a|an|[a] new) thumbnail [(with|from) [the] (url|file|source)] %string/fileupload%
 syntax thumbnail/thumbnail-spoiler | kind=PROPERTY | name=spoiler | return=boolean | modes=SET | shared=false | writeOnly=false | patterns=[the] [discord] spoiler of %thumbnail% ;; %thumbnail%'s [discord] spoiler
+syntax thumbnail/thumbnail-thumbnail-size | kind=PROPERTY | name=thumbnail size | return=size | modes=SET | shared=false | writeOnly=false | patterns=[the] [discord] thumbnail size of %thumbnail% ;; %thumbnail%'s [discord] thumbnail size
 syntax triggerconfig/triggerconfig-allow-list | kind=PROPERTY | name=allow list | return=text[] | modes=ADD,DELETE,SET | shared=false | writeOnly=true | patterns=[the] [discord] allow list of %triggerconfig% ;; %triggerconfig%'s [discord] allow list
 syntax triggerconfig/triggerconfig-filtered-keywords | kind=PROPERTY | name=filtered keywords | return=text[] | modes=ADD,DELETE,SET | shared=false | writeOnly=true | patterns=[the] [discord] filtered keywords of %triggerconfig% ;; %triggerconfig%'s [discord] filtered keywords
 syntax triggerconfig/triggerconfig-filtered-patterns | kind=PROPERTY | name=filtered patterns | return=text[] | modes=ADD,DELETE,SET | shared=false | writeOnly=true | patterns=[the] [discord] filtered patterns of %triggerconfig% ;; %triggerconfig%'s [discord] filtered patterns
@@ -1497,7 +1542,10 @@ type channelaction | name=Channel Builder | values=
 type channeltype | name=ChannelType | values=
 type checkbox | name=Checkbox | values=
 type checkboxgroup | name=Checkbox Group | values=
+type collapsible | name=Collapsible | values=
+type collapsibleitem | name=Collapsible Item | values=
 type color | name=Color | values=
+type colorpicker | name=Color Picker | values=
 type component | name=Component | values=
 type container | name=Container | values=
 type containersection | name=Section | values=
@@ -1527,6 +1575,8 @@ type logentry | name=Logentry | values=
 type mediagallery | name=Media Gallery | values=
 type member | name=Member | values=
 type memberflag | name=MemberFlag | values=
+type menugroup | name=Menu Group | values=
+type menuitem | name=Menu Item | values=
 type message | name=Message | values=
 type messageaction | name=Message Builder | values=
 type messagechannel | name=Messagechannel | values=
@@ -1540,6 +1590,7 @@ type number | name=Number | values=
 type object | name=Object | values=
 type onlinestatus | name=OnlineStatus | values=
 type optiontype | name=OptionType | values=
+type overflow | name=Overflow Menu | values=
 type permission | name=Permission | values=
 type pollanswer | name=Pollanswer | values=
 type pollanswerdata | name=Poll Answer Draft | values=
@@ -1556,6 +1607,7 @@ type scheduledeventaction | name=Scheduled Event Builder | values=
 type selectoption | name=Dropdown Option | values=
 type selecttarget | name=SelectTarget | values=
 type separator | name=Separator | values=
+type size | name=Size | values=
 type slashchoice | name=Slash Choice | values=
 type slashcommand | name=Slash Command | values=
 type slashoption | name=Slash Option | values=
@@ -1563,6 +1615,7 @@ type spacing | name=Spacing | values=
 type stagechannel | name=Stagechannel | values=
 type stageinstance | name=StageInstance | values=
 type stickerbuilder | name=Sticker Builder | values=
+type style | name=Style | values=
 type subcommand | name=Subcommand | values=
 type subcommandgroup | name=Subcommand Group | values=
 type text | name=Text | values=

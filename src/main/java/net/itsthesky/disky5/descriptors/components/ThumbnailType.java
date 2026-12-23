@@ -1,5 +1,6 @@
 package net.itsthesky.disky5.descriptors.components;
 
+import net.dv8tion.jda.api.components.thumbnail.Thumbnail;
 import net.itsthesky.disky5.annotations.New;
 import net.itsthesky.disky5.annotations.Property;
 import net.itsthesky.disky5.annotations.SkriptType;
@@ -45,5 +46,21 @@ public final class ThumbnailType {
     @Property.Setter("spoiler")
     public static void setSpoiler(ThumbnailBuilder thumbnail, Boolean spoiler) {
         thumbnail.spoiler(Boolean.TRUE.equals(spoiler));
+    }
+
+    @Property("thumbnail size")
+    @Documentation(
+        name = "Thumbnail Size",
+        description = "How large the thumbnail is: large, medium or small, or 'large responsive' (the default) and "
+            + "'medium responsive', which shrink on narrow screens.",
+        examples = {"set thumbnail size of {_t} to small"},
+        since = "5.0.0-b2")
+    public static Thumbnail.Size size(ThumbnailBuilder thumbnail) {
+        return thumbnail.size();
+    }
+
+    @Property.Setter("thumbnail size")
+    public static void setSize(ThumbnailBuilder thumbnail, Thumbnail.Size size) {
+        thumbnail.size(size);
     }
 }

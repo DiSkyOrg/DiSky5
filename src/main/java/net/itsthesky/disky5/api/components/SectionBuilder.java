@@ -9,7 +9,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class SectionBuilder implements MessageTopLevelBuilder<Section>, ContainerChildBuilder<Section> {
+public final class SectionBuilder implements MessageTopLevelBuilder<Section>, ContainerChildBuilder<Section>, CollapsibleChildBuilder<Section> {
 
     private final List<SectionContentComponent> content = new ArrayList<>();
     private @Nullable SectionAccessoryComponent accessory;
@@ -40,14 +40,14 @@ public final class SectionBuilder implements MessageTopLevelBuilder<Section>, Co
             return;
         }
         if (!(child instanceof SectionAccessoryBuilder<?> sectionAccessory))
-            throw new IllegalArgumentException("a " + child + " cannot be the accessory of a section; only a button or a thumbnail can");
+            throw new IllegalArgumentException("a " + child + " cannot be the accessory of a section; only a button, an overflow menu or a thumbnail can");
         accessory = sectionAccessory.buildWithId();
     }
 
     @Override
     public Section build() {
         if (accessory == null)
-            throw new IllegalStateException("a section needs an accessory (a button or a thumbnail)");
+            throw new IllegalStateException("a section needs an accessory (a button, an overflow menu or a thumbnail)");
         if (content.isEmpty())
             throw new IllegalStateException("a section needs at least one text");
         return Section.of(accessory, content);

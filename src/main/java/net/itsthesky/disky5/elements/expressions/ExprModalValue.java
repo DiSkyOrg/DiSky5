@@ -10,6 +10,7 @@ import ch.njol.skript.lang.Expression;
 import ch.njol.skript.lang.ExpressionType;
 import ch.njol.skript.lang.SkriptParser;
 import ch.njol.skript.lang.util.SimpleExpression;
+import ch.njol.skript.util.Color;
 import ch.njol.util.Kleenean;
 import net.dv8tion.jda.api.entities.IMentionable;
 import net.dv8tion.jda.api.entities.Message;
@@ -17,6 +18,7 @@ import net.dv8tion.jda.api.events.interaction.ModalInteractionEvent;
 import net.dv8tion.jda.api.interactions.modals.ModalMapping;
 import net.itsthesky.disky5.api.events.DiSkyBukkitEvent;
 import net.itsthesky.disky5.api.syntax.ManualSyntax;
+import net.itsthesky.disky5.core.Conversions;
 import net.itsthesky.disky5.core.DiSkyRuntimeHandler;
 import net.itsthesky.disky5.generated.events.GeneratedBukkitEvt_ModalReceived;
 import org.bukkit.event.Event;
@@ -32,7 +34,7 @@ import java.util.List;
     "A text input gives its text; a dropdown, a radio group or a checkbox group give the selected "
         + "values; a checkbox gives true or false; an entity dropdown gives the picked users, roles or "
         + "channels ('selected entities of'); a file upload input gives the uploaded attachments "
-        + "('uploaded files of')."
+        + "('uploaded files of'); a color picker gives a color."
 })
 @Examples({
     "on modal received:",
@@ -46,7 +48,7 @@ import java.util.List;
 public final class ExprModalValue extends SimpleExpression<Object> {
 
     private static final String COMPONENT = "(component|input|text[( |-)]input|drop[( |-)]down|entity drop[( |-)]down"
-        + "|radio group|checkbox group|checkbox|file upload [input]|upload)";
+        + "|radio group|checkbox group|checkbox|file upload [input]|upload|colo[u]r picker)";
 
     private Expression<String> id;
     private boolean plural;
@@ -106,6 +108,10 @@ public final class ExprModalValue extends SimpleExpression<Object> {
                 yield entities.toArray(new IMentionable[0]);
             }
             case FILE_UPLOAD -> mapping.getAsAttachmentList().toArray(new Message.Attachment[0]);
+            case COLOR_PICKER -> {
+                Color color = Conversions.color(mapping.getAsColor());
+                yield color == null ? new Color[0] : new Color[]{color};
+            }
             default -> new Object[0];
         };
     }

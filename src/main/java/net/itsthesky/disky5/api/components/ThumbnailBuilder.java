@@ -10,6 +10,7 @@ public final class ThumbnailBuilder implements SectionAccessoryBuilder<Thumbnail
     private @Nullable FileUpload file;
     private @Nullable String description;
     private boolean spoiler;
+    private Thumbnail.Size size = Thumbnail.Size.LARGE_RESPONSIVE;
     private int uniqueId;
 
     public ThumbnailBuilder(Object source) {
@@ -20,6 +21,7 @@ public final class ThumbnailBuilder implements SectionAccessoryBuilder<Thumbnail
         ThumbnailBuilder b = new ThumbnailBuilder(thumbnail.getUrl());
         b.description = thumbnail.getDescription();
         b.spoiler = thumbnail.isSpoiler();
+        b.size = thumbnail.getSize();
         b.uniqueId = thumbnail.getUniqueId();
         return b;
     }
@@ -38,7 +40,7 @@ public final class ThumbnailBuilder implements SectionAccessoryBuilder<Thumbnail
     public Thumbnail build() {
         Thumbnail thumbnail = file != null ? Thumbnail.fromFile(file) : Thumbnail.fromUrl(url);
         if (description != null) thumbnail = thumbnail.withDescription(description);
-        return thumbnail.withSpoiler(spoiler);
+        return thumbnail.withSpoiler(spoiler).withSize(size);
     }
 
     public @Nullable FileUpload file() { return file; }
@@ -46,6 +48,8 @@ public final class ThumbnailBuilder implements SectionAccessoryBuilder<Thumbnail
     public void description(@Nullable String description) { this.description = description; }
     public boolean spoiler() { return spoiler; }
     public void spoiler(boolean spoiler) { this.spoiler = spoiler; }
+    public Thumbnail.Size size() { return size; }
+    public void size(Thumbnail.Size size) { this.size = size; }
     @Override public int uniqueId() { return uniqueId; }
     @Override public void uniqueId(int uniqueId) { this.uniqueId = uniqueId; }
 

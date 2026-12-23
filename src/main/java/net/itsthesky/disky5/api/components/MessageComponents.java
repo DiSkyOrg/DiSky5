@@ -4,7 +4,6 @@ import net.dv8tion.jda.api.components.MessageTopLevelComponent;
 import net.dv8tion.jda.api.components.Component;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import net.dv8tion.jda.api.components.actionrow.ActionRowChildComponent;
-import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.utils.messages.MessageRequest;
 
 import java.util.ArrayList;
@@ -20,9 +19,9 @@ public final class MessageComponents {
         if (child instanceof RowChildBuilder<?> rowChild) {
             ActionRowChildComponent built = rowChild.buildWithId();
             int last = result.size() - 1;
-            if (built instanceof Button && last >= 0 && result.get(last) instanceof ActionRow row
+            if (RowBuilder.isButtonLike(built) && last >= 0 && result.get(last) instanceof ActionRow row
                     && row.getComponents().size() < RowBuilder.MAX_BUTTONS
-                    && row.getComponents().stream().allMatch(c -> c instanceof Button)) {
+                    && row.getComponents().stream().allMatch(RowBuilder::isButtonLike)) {
                 List<ActionRowChildComponent> children = new ArrayList<>(row.getComponents());
                 children.add(built);
                 result.set(last, row.withComponents(children));
@@ -45,7 +44,8 @@ public final class MessageComponents {
     }
 
     public static boolean needsV2(List<? extends MessageTopLevelComponent> components) {
-        return components.stream().anyMatch(c -> c.getType() != Component.Type.ACTION_ROW);
+        return components.stream().anyMatch(c -> !(c instanceof ActionRow row)
+            || row.getComponents().stream().anyMatch(child -> child.getType() == Component.Type.OVERFLOW_MENU));
     }
 
     public static <R extends MessageRequest<R>> R apply(R request, List<? extends MessageTopLevelComponent> components) {

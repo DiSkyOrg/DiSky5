@@ -3,7 +3,7 @@ package net.itsthesky.disky5.api.components;
 import net.dv8tion.jda.api.components.filedisplay.FileDisplay;
 import net.dv8tion.jda.api.utils.FileUpload;
 
-public final class FileDisplayBuilder implements MessageTopLevelBuilder<FileDisplay>, ContainerChildBuilder<FileDisplay> {
+public final class FileDisplayBuilder implements MessageTopLevelBuilder<FileDisplay>, ContainerChildBuilder<FileDisplay>, CollapsibleChildBuilder<FileDisplay> {
 
     private FileUpload file;
     private boolean spoiler;

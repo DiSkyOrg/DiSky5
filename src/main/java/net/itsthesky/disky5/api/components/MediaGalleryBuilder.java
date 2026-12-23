@@ -7,7 +7,7 @@ import net.dv8tion.jda.api.utils.FileUpload;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class MediaGalleryBuilder implements MessageTopLevelBuilder<MediaGallery>, ContainerChildBuilder<MediaGallery> {
+public final class MediaGalleryBuilder implements MessageTopLevelBuilder<MediaGallery>, ContainerChildBuilder<MediaGallery>, CollapsibleChildBuilder<MediaGallery> {
 
     private final List<MediaGalleryItem> items = new ArrayList<>();
     private boolean spoiler;

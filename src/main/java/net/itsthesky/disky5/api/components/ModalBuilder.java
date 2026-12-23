@@ -25,7 +25,7 @@ public final class ModalBuilder {
         else if (child instanceof TextDisplayBuilder text)
             components.add(text.buildWithId());
         else
-            throw new IllegalArgumentException("a " + child + " cannot go in a modal; only text inputs, dropdowns and text displays can");
+            throw new IllegalArgumentException("a " + child + " cannot go in a modal; only inputs, dropdowns and text displays can");
     }
 
     public Modal build() {
