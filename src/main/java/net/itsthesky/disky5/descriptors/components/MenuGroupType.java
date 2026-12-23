@@ -15,7 +15,7 @@ import java.util.List;
 @SkriptType(name = "menugroup", jda = MenuGroupBuilder.class)
 @Documentation(
     name = "Menu Group",
-    description = "A block of up to 8 items inside an overflow menu, with an optional title above them.",
+    description = "A block of items inside an overflow menu, with an optional title above them.",
     since = "5.0.0-b2")
 public final class MenuGroupType {
 

@@ -16,8 +16,8 @@ import java.util.List;
 @SkriptType(name = "overflow", jda = OverflowMenuBuilder.class, parent = ComponentType.class)
 @Documentation(
     name = "Overflow Menu",
-    description = {"A small three-dots button that opens a menu of items, sorted in up to 8 groups. It goes in a row "
-        + "next to buttons, or as the accessory of a section.",
+    description = {"A small three-dots button that opens a menu of items, 8 at most, optionally sorted in groups. It goes "
+        + "in a row next to buttons, or as the accessory of a section.",
         "A message carrying one is a components V2 message: it can have no content and no embed."},
     since = "5.0.0-b2")
 public final class OverflowMenuType {

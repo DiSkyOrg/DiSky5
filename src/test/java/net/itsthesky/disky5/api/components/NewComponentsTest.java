@@ -43,6 +43,18 @@ class NewComponentsTest {
     }
 
     @Test
+    void theItemLimitCountsEveryGroup() {
+        OverflowMenuBuilder menu = new OverflowMenuBuilder();
+        for (int i = 0; i < 7; i++)
+            menu.add(item("i" + i));
+        MenuGroupBuilder group = new MenuGroupBuilder();
+        group.add(item("a"));
+        group.add(item("b"));
+
+        assertThatThrownBy(() -> menu.add(group)).hasMessageContaining("at most 8 items");
+    }
+
+    @Test
     void anOverflowMenuJoinsTheButtonRowAndNeedsComponentsV2() {
         var buttonsOnly = MessageComponents.group(new ComponentBuilder<?>[]{button("x")});
         var mixed = MessageComponents.group(new ComponentBuilder<?>[]{button("x"), menu()});

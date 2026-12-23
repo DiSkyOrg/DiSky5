@@ -8,11 +8,14 @@ import java.util.List;
 
 public final class OverflowMenuBuilder implements RowChildBuilder<OverflowMenu>, SectionAccessoryBuilder<OverflowMenu> {
 
+    private static final int MAX_ITEMS = 8;
+
     private final List<MenuGroupBuilder> groups = new ArrayList<>();
     private boolean lastGroupIsOpen;
     private int uniqueId;
 
     public void add(MenuItemBuilder item) {
+        requireRoom(1);
         if (!lastGroupIsOpen) {
             addGroup(new MenuGroupBuilder());
             lastGroupIsOpen = true;
@@ -21,8 +24,14 @@ public final class OverflowMenuBuilder implements RowChildBuilder<OverflowMenu>,
     }
 
     public void add(MenuGroupBuilder group) {
+        requireRoom(group.items().size());
         addGroup(MenuGroupBuilder.from(group.build()));
         lastGroupIsOpen = false;
+    }
+
+    private void requireRoom(int added) {
+        if (groups.stream().mapToInt(g -> g.items().size()).sum() + added > MAX_ITEMS)
+            throw new IllegalStateException("an overflow menu holds at most " + MAX_ITEMS + " items, across all its groups");
     }
 
     private void addGroup(MenuGroupBuilder group) {
