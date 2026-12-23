@@ -73,6 +73,20 @@ public final class WebhookMessageActionType {
         return client.sendMessageEmbeds(embed.build());
     }
 
+    @New("[a] new webhook message with [the] component[s] %components% (for|through|using) [the] [webhook] [client] %webhookclient%")
+    @Documentation(
+        name = "New Webhook Message Builder from Components",
+        description = {"Creates a webhook message builder from one or several components, without any content or "
+            + "embed. The message is only sent once you read 'the build result of' it, which requires 'await'."},
+        examples = {"set {_m} to a new webhook message with component {_container} through {_hook}",
+            "await set {_sent} to the build result of {_m}"},
+        since = "5.0.0-b2")
+    public static WebhookMessageCreateAction newWebhookMessageWithComponents(ComponentBuilder<?>[] components, WebhookClient client) {
+        List<MessageTopLevelComponent> grouped = MessageComponents.group(components);
+        return (WebhookMessageCreateAction) client.sendMessageComponents(grouped)
+            .useComponentsV2(MessageComponents.needsV2(grouped));
+    }
+
     @Build
     @Documentation(
         name = "Sent Webhook Message",

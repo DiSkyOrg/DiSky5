@@ -75,6 +75,20 @@ public final class MessageActionType {
         return channel.sendMessageEmbeds(embed.build());
     }
 
+    @New("[a] new message with [the] component[s] %components% in [the] [channel] %messagechannel%")
+    @Documentation(
+        name = "New Message Builder from Components",
+        description = {"Creates a message builder from one or several components, without any content or embed. "
+            + "The message is only sent once you read 'the build result of' it, which requires 'await'."},
+        examples = {"set {_c} to a new container with components (a new text display \"**Hello**\")",
+            "set {_m} to a new message with component {_c} in event-channel",
+            "await set {_sent} to the build result of {_m}"},
+        since = "5.0.0-b2")
+    public static MessageCreateAction newMessageWithComponents(ComponentBuilder<?>[] components, MessageChannel channel) {
+        List<MessageTopLevelComponent> grouped = MessageComponents.group(components);
+        return channel.sendMessageComponents(grouped).useComponentsV2(MessageComponents.needsV2(grouped));
+    }
+
     @Build
     @Documentation(
         name = "Sent Message",
