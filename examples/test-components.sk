@@ -82,8 +82,7 @@ on message receive seen by "minimal":
             add a new media gallery with images {_f} to components of {_c}
             set {_f2} to a new file upload from url "https://raw.githubusercontent.com/SkriptLang/Skript/master/README.md" named "readme.md"
             add a new file display from file {_f2} to components of {_c}
-            set {_m} to a new message with content "" in event-channel
-            add {_c} to components of {_m}
+            set {_m} to a new message with component {_c} in event-channel
             await set {_sent} to the build result of {_m}
             send "[COMP] gallery + file display from uploads sent (%size of discord attachments of {_sent}% attachments)" to console
         catch {_e::*}:
@@ -107,18 +106,52 @@ on message receive seen by "minimal":
         catch {_e::*}:
             send "[COMP] FAIL container: %{_e::*}%" to console
 
+    if discord content of event-message is "!comp-new":
+        try:
+            set {_menu} to a new overflow menu
+            add a new menu item with id "menu-edit" named "Edit" with description "Default item" with emoji "✏️" to {_menu}
+            set {_g} to a new menu group named "Danger zone"
+            add a new danger menu item with id "menu-delete" named "Delete" to {_g}
+            add a new link menu item with url "https://disky.me" named "Docs" to {_g}
+            add {_g} to {_menu}
+            set {_i} to a new collapsible item named "Rules" with description "Click to expand"
+            add "1. Be nice" to {_i}
+            set {_c} to a new collapsible with item {_i}
+            set {_open} to a new primary button with id "open-modal-color" named "Pick a color"
+            set {_m} to a new message with components {_c}, {_open} and {_menu} in event-channel
+            await set {_sent} to the build result of {_m}
+            send "[COMP] overflow menu, collapsible and color picker opener sent" to console
+        catch {_e::*}:
+            send "[COMP] FAIL new components: %{_e::*}%" to console
+
+on menu item clicked seen by "minimal":
+    send "[COMP] menu item clicked: %clicked id% (label %discord label of event-menuitem%)" to console
+    reply with hidden "You clicked %clicked id%"
+
 on button clicked seen by "minimal":
-    send "[COMP] button clicked: %clicked id% (label %label of event-button%)" to console
+    if clicked id is "open-modal-color":
+        set {_p} to a new color picker with id "color" labeled "Your color"
+        set default color of {_p} to red
+        set {_modal} to a new modal with id "color-form" titled "Pick a color"
+        add {_p} to {_modal}
+        show {_modal}
+
+on modal received seen by "minimal":
+    if received id is "color-form":
+        reply with hidden "You picked %value of color picker with id "color"%"
+
+on button clicked seen by "minimal":
+    send "[COMP] button clicked: %clicked id% (label %discord label of event-button%)" to console
     if clicked id is "open-modal":
         try:
             set {_m} to a new modal with id "form" titled "A small form"
             set {_name} to a new short text input with id "name" labeled "Your name"
             set placeholder of {_name} to "John"
             set {_body} to a new paragraph text input with id "body" labeled "Message"
-            set description of {_body} to "anything"
+            set discord description of {_body} to "anything"
             set required of {_body} to false
             set {_pick} to a new dropdown with id "pick"
-            set label of {_pick} to "Pick one"
+            set discord label of {_pick} to "Pick one"
             add a new option with value "a" named "A" to options of {_pick}
             add a new option with value "b" named "B" to options of {_pick}
             add {_name} to components of {_m}
@@ -145,7 +178,7 @@ on button clicked seen by "minimal":
             set max range of {_boxes} to 2
             set {_agree} to a new checkbox with id "agree" labeled "I agree"
             set {_who} to a new entity dropdown with id "who" targeting users and roles
-            set label of {_who} to "Who is it for"
+            set discord label of {_who} to "Who is it for"
             set required of {_who} to false
             set components of {_m} to {_up}, {_radio}, {_boxes}, {_agree} and {_who}
             show {_m}
@@ -164,7 +197,7 @@ on button clicked seen by "minimal":
         try:
             defer the interaction and edit
             set disabled of event-button to true
-            set label of event-button to "Clicked!"
+            set discord label of event-button to "Clicked!"
             edit interaction components with event-button
             send "[COMP] PASS defer + edit interaction components" to console
         catch {_e::*}:
@@ -174,7 +207,7 @@ on button clicked seen by "minimal":
         try:
             set {_b} to event-button
             set style of {_b} to secondary
-            set label of {_b} to "No (seen)"
+            set discord label of {_b} to "No (seen)"
             replace the component with id "no" of event-message with {_b}
             reply with hidden "Replaced the No button in place"
             send "[COMP] PASS replace by id + hidden reply" to console

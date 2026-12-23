@@ -18,7 +18,7 @@ import org.jetbrains.annotations.Nullable;
 
 @Name("All Discord Commands")
 @Description("Every 'discord command' currently loaded, from every script.")
-@Examples({"loop all discord commands:", "\tbroadcast \"%name of loop-value%: %usage of loop-value%\""})
+@Examples({"loop all discord commands:", "\tbroadcast \"%name of loop-value%: %discord usage of loop-value%\""})
 @Since("5.0.0-a1")
 public final class ExprDiscordCommands extends SimpleExpression<CommandDefinition> {
 

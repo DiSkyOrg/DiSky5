@@ -68,7 +68,7 @@ import java.util.regex.MatchResult;
     "    executable in: guild",
     "    cooldown: 5 seconds",
     "    cooldown message: \"Slow down, %remaining cooldown% left.\"",
-    "    usage message: \"Usage: %usage of event-discordcommand%\"",
+    "    usage message: \"Usage: %discord usage of event-discordcommand%\"",
     "    trigger:",
     "        loop {_n} times:",
     "            reply with \"Hello %arg-1%!\""

@@ -15,7 +15,7 @@ import java.util.List;
     description = {"A command declared with the 'discord command' structure. Available as "
         + "'event-discordcommand' in its trigger and in the 'discord command used' / 'failed' events, "
         + "or through 'all discord commands'."},
-    examples = {"reply with \"Usage: %usage of event-discordcommand%\""},
+    examples = {"reply with \"Usage: %discord usage of event-discordcommand%\""},
     since = "5.0.0-a1")
 public final class DiscordCommandType {
 
@@ -30,7 +30,7 @@ public final class DiscordCommandType {
     @Documentation(
         name = "Command Description",
         description = "The 'description' entry of the command, if any.",
-        examples = {"send description of event-discordcommand to console"},
+        examples = {"send discord description of event-discordcommand to console"},
         since = "5.0.0-a1")
     public static @Nullable String description(CommandDefinition command) {
         return command.description();
@@ -40,7 +40,7 @@ public final class DiscordCommandType {
     @Documentation(
         name = "Command Usage",
         description = "The 'usage' entry of the command, or a generated one from its name and arguments.",
-        examples = {"reply with \"Usage: %usage of event-discordcommand%\""},
+        examples = {"reply with \"Usage: %discord usage of event-discordcommand%\""},
         since = "5.0.0-a1")
     public static String usage(CommandDefinition command) {
         return command.usage() != null ? command.usage() : command.defaultUsage();
@@ -60,7 +60,7 @@ public final class DiscordCommandType {
     @Documentation(
         name = "Command Aliases",
         description = "The aliases of the command, without its main name.",
-        examples = {"send aliases of event-discordcommand to console"},
+        examples = {"send discord aliases of event-discordcommand to console"},
         since = "5.0.0-a1")
     public static List<String> aliases(CommandDefinition command) {
         return command.aliases();

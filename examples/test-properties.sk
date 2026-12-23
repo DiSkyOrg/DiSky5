@@ -159,7 +159,7 @@ command /diskytest:
         if {_se} is set:
             send "&e===== SCHEDULED EVENT ====="
             send "name=%name of {_se}% type=%event type of {_se}% status=%event status of {_se}%"
-            send "description=%description of {_se}% location=%location of {_se}%"
+            send "description=%discord description of {_se}% location=%location of {_se}%"
             send "start=%start date of {_se}% end=%end date of {_se}% cover=%cover of {_se}%"
             send "channel=%event channel of {_se}% creator=%creator of {_se}% guild=%name of (guild of {_se})%"
 

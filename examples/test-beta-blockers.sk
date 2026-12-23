@@ -297,11 +297,11 @@ on message receive seen by {@bot}:
 	# ---------------------------------------------------------------- several embeds
 	if {_cmd} is "!t-embeds":
 		set {_e1} to a new discord embed
-		set description of {_e1} to "d1"
+		set discord description of {_e1} to "d1"
 		set {_e2} to a new discord embed
-		set description of {_e2} to "d2"
+		set discord description of {_e2} to "d2"
 		set {_e3} to a new discord embed
-		set description of {_e3} to "d3"
+		set discord description of {_e3} to "d3"
 		try:
 			set {_m} to a new message with content "[EMB] three embeds" in event-channel
 			set embeds of {_m} to {_e1} and {_e2}
@@ -311,7 +311,7 @@ on message receive seen by {@bot}:
 			set {_first} to {_got::1}
 			set {_last} to {_got::3}
 			if size of {_got::*} is 3:
-				send "[EMB] PASS set 2 + add 1: 3 embeds sent (first '%description of {_first}%', last '%description of {_last}%', expect d1 / d3)" to console
+				send "[EMB] PASS set 2 + add 1: 3 embeds sent (first '%discord description of {_first}%', last '%discord description of {_last}%', expect d1 / d3)" to console
 			else:
 				send "[EMB] FAIL set 2 + add 1: %size of {_got::*}% embeds on the sent message" to console
 			destroy {_sent}
@@ -507,13 +507,13 @@ on message receive seen by {@bot}:
 			send "[EMOJ] FAIL emote from file upload: %{_e::*}%" to console
 		try:
 			set {_sb} to a new sticker builder named "DiSky test" with image "https://placehold.co/320x320/png" in event-guild
-			set description of {_sb} to "A DiSky test sticker"
+			set discord description of {_sb} to "A DiSky test sticker"
 			add "robot" and "test" to sticker tags of {_sb}
 			remove "test" from sticker tags of {_sb}
 			add "disky" to sticker tags of {_sb}
-			send "[EMOJ] sticker builder: name=%name of {_sb}% description=%description of {_sb}% tags=%sticker tags of {_sb}% (expect robot and disky)" to console
+			send "[EMOJ] sticker builder: name=%name of {_sb}% description=%discord description of {_sb}% tags=%sticker tags of {_sb}% (expect robot and disky)" to console
 			await set {_sticker} to the built guildsticker from {_sb}
-			send "[EMOJ] PASS sticker %discord id of {_sticker}% name=%name of {_sticker}% description=%description of {_sticker}% tags=%sticker tags of {_sticker}%" to console
+			send "[EMOJ] PASS sticker %discord id of {_sticker}% name=%name of {_sticker}% description=%discord description of {_sticker}% tags=%sticker tags of {_sticker}%" to console
 		catch {_e::*}:
 			send "[EMOJ] FAIL sticker: %{_e::*}%" to console
 

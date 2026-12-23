@@ -23,7 +23,7 @@ public final class EmbedType {
     @Documentation(
             name = "Embed Description",
             description = "The description (main text) of the embed.",
-            examples = "set description of {_embed} to \"Hello world\"",
+            examples = "set discord description of {_embed} to \"Hello world\"",
             since = "5.0.0-a1"
     )
     public static @Nullable String description(EmbedBuilder embed) {

@@ -20,7 +20,7 @@ public final class GuildStickerType {
     @Documentation(
         name = "Guild Sticker Description",
         description = "The description of a guild sticker, empty when it has none.",
-        examples = {"send \"%description of {_sticker}%\" to console"},
+        examples = {"send \"%discord description of {_sticker}%\" to console"},
         since = "5.0.0-b1")
     public static String description(GuildSticker sticker) {
         return sticker.getDescription();

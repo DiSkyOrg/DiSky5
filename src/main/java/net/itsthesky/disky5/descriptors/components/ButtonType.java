@@ -75,8 +75,8 @@ public final class ButtonType {
         description = {"The text shown on a button or a dropdown option, or the title above a text input "
             + "or a dropdown inside a modal.",
             "A text input or a dropdown added to a modal must have one."},
-        examples = {"set label of {_button} to \"Confirm\"",
-            "set label of {_input} to \"Your name\""},
+        examples = {"set discord label of {_button} to \"Confirm\"",
+            "set discord label of {_input} to \"Your name\""},
         since = "5.0.0-a1")
     public static @Nullable String label(ButtonBuilder button) {
         return button.label();

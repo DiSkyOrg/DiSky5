@@ -42,7 +42,7 @@ public final class ScheduledEventActionType {
             + "start and an end date, since nothing tells Discord when it is over.",
         examples = {"set {_b} to a new scheduled event builder named \"Concert\" at \"6 route of XXX\" "
             + "starting (1 hour after now) and ending (5 hours after now) in event-guild",
-            "set description of {_b} to \"Come as you are\"",
+            "set discord description of {_b} to \"Come as you are\"",
             "await set {_event} to the build result of {_b}"},
         since = "5.0.0-a1")
     public static ScheduledEventAction newExternalEventBuilder(String name, String location,
@@ -80,7 +80,7 @@ public final class ScheduledEventActionType {
     @Documentation(
         name = "Scheduled Event Builder Description",
         description = "The description of the scheduled event being built.",
-        examples = {"set description of {_b} to \"Bring your own drinks\""},
+        examples = {"set discord description of {_b} to \"Bring your own drinks\""},
         since = "5.0.0-a1")
     public static void setDescription(ScheduledEventAction action, @Nullable String value) {
         action.setDescription(value);

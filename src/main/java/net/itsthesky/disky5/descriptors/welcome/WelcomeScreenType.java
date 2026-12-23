@@ -24,7 +24,7 @@ public final class WelcomeScreenType {
         name = "Welcome Screen Description",
         description = "The description shown at the top of the welcome screen, if any.",
         examples = {"await set {_screen} to the welcome screen of event-guild",
-            "reply with description of {_screen}"},
+            "reply with discord description of {_screen}"},
         since = "5.0.0-a2")
     public static @Nullable String description(GuildWelcomeScreen screen) {
         return screen.getDescription();
@@ -35,7 +35,7 @@ public final class WelcomeScreenType {
         name = "Welcome Screen Channels",
         description = "The channels listed on the welcome screen (Discord allows at most 5).",
         examples = {"loop welcome channels of {_screen}:",
-            "    reply with description of loop-value"},
+            "    reply with discord description of loop-value"},
         since = "5.0.0-a2")
     public static List<GuildWelcomeScreen.Channel> channels(GuildWelcomeScreen screen) {
         return screen.getChannels();

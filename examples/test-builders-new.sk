@@ -132,12 +132,12 @@ on message receive seen by "test-bot":
     if discord content of event-message is "!new-event-channel":
         set {_vc} to voice channel with id "000000000000000000"
         set {_b} to a new scheduled event builder named "apt-event" in {_vc} starting at (now + 1 hour)
-        set description of {_b} to "created from Skript"
+        set discord description of {_b} to "created from Skript"
         await set {_e} to the build result of {_b}
 
     if discord content of event-message is "!new-event-external":
         set {_b} to a new scheduled-event builder named "apt-external" at "Somewhere" starting at (now + 1 hour) ending at (now + 2 hours) in event-guild
-        set description of {_b} to "external event"
+        set discord description of {_b} to "external event"
         await set {_e} to the build result of {_b}
 
     if discord content of event-message is "!new-webhook":

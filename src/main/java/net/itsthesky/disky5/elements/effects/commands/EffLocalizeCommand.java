@@ -32,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
 @Examples({
     "set {_cmd} to a new slash command named \"ban\" with description \"Ban someone\"",
     "localize the name of {_cmd} in \"fr\" to \"bannir\"",
-    "localize the description of {_cmd} in \"fr\" to \"Bannir quelqu'un\""
+    "localize the discord description of {_cmd} in \"fr\" to \"Bannir quelqu'un\""
 })
 @Since("5.0.0-a2")
 public final class EffLocalizeCommand extends Effect {

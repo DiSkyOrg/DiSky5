@@ -29,7 +29,7 @@ public final class WelcomeScreenBuilderType {
         description = "Creates a builder for the welcome screen of a guild. Needs the Manage Server permission.",
         examples = {"set {_b} to a new welcome screen builder for event-guild",
             "set welcome screen enabled of {_b} to true",
-            "set description of {_b} to \"Welcome!\"",
+            "set discord description of {_b} to \"Welcome!\"",
             "update the welcome screen using {_b}"},
         since = "5.0.0-a2")
     public static GuildWelcomeScreenManager newWelcomeScreenBuilder(Guild guild) {

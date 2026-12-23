@@ -222,7 +222,7 @@ on message receive seen by {@bot}:
 		try:
 			set {_emb} to a new embed
 			set title of {_emb} to "3/5 embed through the client"
-			set description of {_emb} to "speak alias"
+			set discord description of {_emb} to "speak alias"
 			make {_client} speak {_emb}
 			send "[HOOK] PASS client embed" to console
 		catch {_e::*}:
@@ -466,9 +466,9 @@ on message receive seen by {@bot}:
 	if {_cmd} is "!t-welc":
 		try:
 			await set {_old} to the welcome screen of event-guild
-			send "[WELC] PASS read: description='%description of {_old}%' channels=%size of welcome channels of {_old}% guild=%guild of {_old}%" to console
+			send "[WELC] PASS read: description='%discord description of {_old}%' channels=%size of welcome channels of {_old}% guild=%guild of {_old}%" to console
 			loop welcome channels of {_old}:
-				send "[WELC]   %welcome channel of loop-value% '%description of loop-value%' %emoji of loop-value%" to console
+				send "[WELC]   %welcome channel of loop-value% '%discord description of loop-value%' %emoji of loop-value%" to console
 		catch {_e::*}:
 			send "[WELC] FAIL read (is the guild a community guild?): %{_e::*}%" to console
 			stop
@@ -479,27 +479,27 @@ on message receive seen by {@bot}:
 		try:
 			set {_e1} to a new welcome channel for event-channel with description "DiSky test channel" with emoji "📜"
 			set {_e2} to a new welcome channel for {_other} and description "No emoji"
-			send "[WELC] entries: %welcome channel of {_e1}% '%description of {_e1}%' %emoji of {_e1}% / '%description of {_e2}%' emoji=%emoji of {_e2}% (expect none)" to console
+			send "[WELC] entries: %welcome channel of {_e1}% '%discord description of {_e1}%' %emoji of {_e1}% / '%discord description of {_e2}%' emoji=%emoji of {_e2}% (expect none)" to console
 			send "[WELC] PASS new welcome channel" to console
 		catch {_e::*}:
 			send "[WELC] FAIL new welcome channel: %{_e::*}%" to console
 		try:
 			set {_b} to a new welcome screen builder for event-guild
 			set welcome screen enabled of {_b} to true
-			set description of {_b} to "DiSky test welcome screen"
+			set discord description of {_b} to "DiSky test welcome screen"
 			set welcome channels of {_b} to {_e1}
 			add {_e2} to welcome channels of {_b}
 			remove {_e1} from welcome channels of {_b}
 			add {_e1} to welcome channels of {_b}
 			update the welcome screen using {_b}
 			await set {_new} to the welcome screen of event-guild
-			send "[WELC] after update: description='%description of {_new}%' channels=%size of welcome channels of {_new}% first=%welcome channel of first element of welcome channels of {_new}% (expect DiSky test welcome screen / 2 / %{_other}%)" to console
+			send "[WELC] after update: description='%discord description of {_new}%' channels=%size of welcome channels of {_new}% first=%welcome channel of first element of welcome channels of {_new}% (expect DiSky test welcome screen / 2 / %{_other}%)" to console
 			send "[WELC] PASS update" to console
 		catch {_e::*}:
 			send "[WELC] FAIL update: %{_e::*}%" to console
 		try:
 			set {_restore} to a new welcome screen builder for event-guild
-			set description of {_restore} to description of {_old}
+			set discord description of {_restore} to discord description of {_old}
 			set welcome channels of {_restore} to welcome channels of {_old}
 			update the welcome screen using {_restore}
 			send "[WELC] PASS restored the previous description and channels" to console

@@ -24,7 +24,7 @@ public final class ScheduledEventType {
     @Documentation(
             name = "Scheduled Event Description",
             description = "The description of a scheduled event, or null if it has none.",
-            examples = "reply with description of {_event}",
+            examples = "reply with discord description of {_event}",
             since = "5.0.0-a1"
     )
     public static @Nullable String description(ScheduledEvent event) {

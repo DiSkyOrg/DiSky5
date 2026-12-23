@@ -15,7 +15,7 @@ discord command ping:
 
 # no 'prefixes': the bare word matches
 discord command hello <user> [<n: number = 1>]:
-    usage message: "Usage: %usage of event-discordcommand%"
+    usage message: "Usage: %discord usage of event-discordcommand%"
     trigger:
         reply with "Hello %arg-1% x%{_n}% (%user argument%, %number argument%)"
         send "[CMD] PASS hello user=%arg-1% n=%{_n}% last=%last argument% all=%arguments%" to console
@@ -28,14 +28,14 @@ discord command echo <text>:
 
 discord command entities <role> <textchannel> [<who: member>]:
     prefixes: "!"
-    usage message: "Usage: %usage of event-discordcommand%"
+    usage message: "Usage: %discord usage of event-discordcommand%"
     trigger:
         reply with "role=%arg-1% channel=%arg-2% member=%{_who}%"
         send "[CMD] PASS entities role=%arg-1% channel=%arg-2% member=%{_who}%" to console
 
 discord command quote <message>:
     prefixes: "!"
-    usage message: "Usage: %usage of event-discordcommand% (id or jump link)"
+    usage message: "Usage: %discord usage of event-discordcommand% (id or jump link)"
     trigger:
         reply with "quoted: %discord content of arg-1%"
         send "[CMD] PASS quote '%discord content of arg-1%'" to console
@@ -102,7 +102,7 @@ discord command list:
     trigger:
         set {_lines::*} to ""
         loop all discord commands:
-            add "%name of loop-value% [%category of loop-value%]: %usage of loop-value% (aliases %aliases of loop-value%, prefixes %prefixes of loop-value%, cooldown %cooldown of loop-value%)" to {_lines::*}
+            add "%name of loop-value% [%category of loop-value%]: %discord usage of loop-value% (aliases %discord aliases of loop-value%, prefixes %prefixes of loop-value%, cooldown %cooldown of loop-value%)" to {_lines::*}
         reply with join {_lines::*} with nl
         send "[CMD] PASS list %size of all discord commands% commands" to console
 

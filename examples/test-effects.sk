@@ -14,7 +14,7 @@ on message receive seen by "test-bot":
     if discord content of event-message is "!post-embed":
         set {_e} to a new discord embed
         set title of {_e} to "posted embed"
-        set description of {_e} to "sent with the post effect"
+        set discord description of {_e} to "sent with the post effect"
         post {_e} to event-channel
 
     if discord content of event-message is "!dispatch":
@@ -30,7 +30,7 @@ on message receive seen by "test-bot":
         set {_m} to a new message with content "will get an embed" in event-channel
         await set {_sent} to the build result of {_m}
         set {_e} to a new discord embed
-        set description of {_e} to "edited into an embed"
+        set discord description of {_e} to "edited into an embed"
         edit {_sent} with {_e}
 
     if discord content of event-message is "!pin":
@@ -89,7 +89,7 @@ on message receive seen by "test-bot":
 
     if discord content of event-message is "!reply-embed":
         set {_e} to a new discord embed
-        set description of {_e} to "replied embed"
+        set discord description of {_e} to "replied embed"
         reply with {_e}
 
 on slash command seen by "test-bot":

@@ -81,7 +81,7 @@ on message received seen by "my-bot":
     discord content of event-message is "!about"
     set {_e} to a new discord embed
     set title of {_e} to name of event-guild
-    set description of {_e} to "%member count of event-guild% members"
+    set discord description of {_e} to "%member count of event-guild% members"
     set color of {_e} to orange
     reply with {_e}
 ```

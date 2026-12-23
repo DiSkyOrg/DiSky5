@@ -34,7 +34,7 @@ public final class StickerBuilderType {
             "The name is 2 to 30 characters. Add at least one tag before building it. The bot needs the "
                 + "Create Expressions permission."},
         examples = {"set {_b} to a new sticker builder named \"Party Blob\" with image \"https://example.com/blob.png\" in event-guild",
-            "set description of {_b} to \"A blob that parties\"",
+            "set discord description of {_b} to \"A blob that parties\"",
             "add \"tada\" to sticker tags of {_b}",
             "await set {_sticker} to the built guildsticker from {_b}"},
         since = "5.0.0-b1")
@@ -67,7 +67,7 @@ public final class StickerBuilderType {
     @Documentation(
         name = "Sticker Builder Description",
         description = "The description of the sticker being built: empty (the default) or 2 to 100 characters.",
-        examples = {"set description of {_b} to \"A blob that parties\""},
+        examples = {"set discord description of {_b} to \"A blob that parties\""},
         since = "5.0.0-b1")
     public static String description(StickerBuilder builder) {
         return builder.description();
