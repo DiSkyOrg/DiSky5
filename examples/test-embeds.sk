@@ -12,7 +12,7 @@ command /embedtest:
 		set title url of {_embed} to "https://disky.me"
 		set discord description of {_embed} to "An embed built entirely in Skript."
 		set color of {_embed} to orange
-		set author of {_embed} to "DiSky"
+		set discord author of {_embed} to "DiSky"
 		set author icon of {_embed} to "https://disky.me/icon.png"
 		set footer of {_embed} to "Powered by DiSky"
 		set image of {_embed} to "https://disky.me/banner.png"
@@ -20,7 +20,7 @@ command /embedtest:
 		set timestamp of {_embed} to now
 
 		# Build a field and add it to the embed's fields.
-		set {_field} to a new embed field named "Status" with value "OK" inline
+		set {_field} to a new inline embed field named "Status" with value "OK"
 		add {_field} to fields of {_embed}
 		add (a new field named "Latency" with value "42ms") to fields of {_embed}
 

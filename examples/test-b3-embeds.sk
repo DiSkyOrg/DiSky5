@@ -1,0 +1,183 @@
+# Embed fields, read back, JSON and templates (DiSky 5.0.0-b3).
+#
+# Typed by a human in a text channel of the test guild. Every step runs in its own try block and logs
+# one console line prefixed by [EMBEDS]. Look for "FAIL". Sent messages and the template are removed.
+#
+# Command: !b3-embeds
+# Needs: View Channel, Send Messages, Embed Links, Read Message History.
+
+on message receive seen by "test-bot":
+	if discord content of event-message is "!b3-embeds":
+
+		# ---------------------------------------------------------------- fields
+		try:
+			set {_e} to a new discord embed
+			add (a new field named "A" with value "1") to fields of {_e}
+			add (a new inline embed field named "B" with value "2") to fields of {_e}
+			set {_f::*} to fields of {_e}
+			if size of {_f::*} is 2:
+				send "[EMBEDS] PASS fields add: %name of {_f::1}%=%value of {_f::1}%, %name of {_f::2}%=%value of {_f::2}% inline %inline of {_f::2}%" to console
+			else:
+				send "[EMBEDS] FAIL fields add: %size of {_f::*}% fields" to console
+
+			remove {_f::1} from fields of {_e}
+			set {_g::*} to fields of {_e}
+			if size of {_g::*} is 1:
+				send "[EMBEDS] PASS fields remove object: left %name of {_g::1}%" to console
+			else:
+				send "[EMBEDS] FAIL fields remove object: %size of {_g::*}% fields" to console
+
+			remove "B" from fields of {_e}
+			set {_g::*} to fields of {_e}
+			if size of {_g::*} is 0:
+				send "[EMBEDS] PASS fields remove by name: none left" to console
+			else:
+				send "[EMBEDS] FAIL fields remove by name: %size of {_g::*}% fields" to console
+
+			set fields of {_e} to {_f::*}
+			set {_g::*} to fields of {_e}
+			if size of {_g::*} is 2:
+				send "[EMBEDS] PASS fields set list: %name of {_g::1}%, %name of {_g::2}%" to console
+			else:
+				send "[EMBEDS] FAIL fields set list: %size of {_g::*}% fields" to console
+
+			set fields of {_e} to (a new field named "C" with value "3")
+			set {_g::*} to fields of {_e}
+			if size of {_g::*} is 1:
+				send "[EMBEDS] PASS fields set replaces: only %name of {_g::1}%" to console
+			else:
+				send "[EMBEDS] FAIL fields set replaces: %size of {_g::*}% fields" to console
+
+			delete fields of {_e}
+			set {_h::*} to fields of {_e}
+			if size of {_h::*} is 0:
+				send "[EMBEDS] PASS fields delete: none left" to console
+			else:
+				send "[EMBEDS] FAIL fields delete: %size of {_h::*}% fields" to console
+		catch {_e::*}:
+			send "[EMBEDS] FAIL fields: %{_e::*}%" to console
+
+		# ---------------------------------------------------------------- read back
+		delete {_e::*}
+		try:
+			set {_r} to a new discord embed
+			set title of {_r} to "Title"
+			set title url of {_r} to "https://disky.me"
+			set title of {_r} to "Title 2"
+			set discord color of {_r} to rgb(255, 136, 0)
+			set discord author of {_r} to "Author"
+			set author icon of {_r} to "https://disky.me/a.png"
+			set author url of {_r} to "https://disky.me/a"
+			set footer of {_r} to "Footer"
+			set footer icon of {_r} to "https://disky.me/f.png"
+			set image of {_r} to "https://disky.me/i.png"
+			set thumbnail of {_r} to "https://disky.me/t.png"
+			set timestamp of {_r} to now
+			send "[EMBEDS] PASS read title: %title of {_r}% / %title url of {_r}% / color %discord color of {_r}%" to console
+			send "[EMBEDS] PASS read author: %discord author of {_r}% / %author icon of {_r}% / %author url of {_r}%" to console
+			send "[EMBEDS] PASS read rest: %footer of {_r}% / %footer icon of {_r}% / %image of {_r}% / %thumbnail of {_r}% / %timestamp of {_r}%" to console
+			if discord author of {_r} is not "Author":
+				send "[EMBEDS] FAIL author name lost when icon or url was set: %discord author of {_r}%" to console
+			if title url of {_r} is not "https://disky.me":
+				send "[EMBEDS] FAIL title url lost when the title changed: %title url of {_r}%" to console
+		catch {_e::*}:
+			send "[EMBEDS] FAIL read back: %{_e::*}%" to console
+
+		# ---------------------------------------------------------------- json
+		delete {_e::*}
+		try:
+			set {_json} to json of {_r}
+			set {_copy} to a new embed from json {_json}
+			if title of {_copy} is "Title 2":
+				send "[EMBEDS] PASS json round trip: %json of {_copy}%" to console
+			else:
+				send "[EMBEDS] FAIL json round trip: %{_json}% gave title '%title of {_copy}%'" to console
+
+			set {_w} to the embed from json "{""content"":""x"",""embeds"":[{""title"":""From generator"",""color"":16744448,""fields"":[{""name"":""n"",""value"":""v"",""inline"":true}]}]}"
+			set {_wf::*} to fields of {_w}
+			if title of {_w} is "From generator":
+				send "[EMBEDS] PASS json wrapped: %title of {_w}%, color %discord color of {_w}%, %size of {_wf::*}% field" to console
+			else:
+				send "[EMBEDS] FAIL json wrapped: title '%title of {_w}%'" to console
+		catch {_e::*}:
+			send "[EMBEDS] FAIL json: %{_e::*}%" to console
+
+		delete {_e::*}
+		try:
+			set {_bad} to a new embed from json "{""title"": "
+		catch {_e::*}:
+			send "[EMBEDS] PASS bad json refused: %{_e::*}%" to console
+		if {_e::*} is not set:
+			send "[EMBEDS] FAIL bad json accepted" to console
+
+		# ---------------------------------------------------------------- sent to Discord
+		delete {_e::*}
+		try:
+			set {_m} to a new message with embed {_w} in event-channel
+			await set {_sent} to the build result of {_m}
+			set {_got::*} to embeds of {_sent}
+			set {_first} to {_got::1}
+			if title of {_first} is "From generator":
+				send "[EMBEDS] PASS embed from json sent, Discord returned: %json of {_first}%" to console
+			else:
+				send "[EMBEDS] FAIL sent embed: title '%title of {_first}%'" to console
+			destroy {_sent}
+		catch {_e::*}:
+			send "[EMBEDS] FAIL send json embed: %{_e::*}%" to console
+
+		# ---------------------------------------------------------------- templates
+		delete {_e::*}
+		try:
+			set {_t} to a new discord embed
+			set title of {_t} to "Template"
+			set discord color of {_t} to orange
+			add (a new field named "Base" with value "1") to fields of {_t}
+			register embed template named "b3-embeds-test" with {_t}
+			set title of {_t} to "Changed original"
+
+			set {_a} to a new embed from template "B3-EMBEDS-TEST"
+			set title of {_a} to "Changed copy"
+			add (a new field named "Extra" with value "2") to fields of {_a}
+
+			set {_b} to a new embed from template "b3-embeds-test"
+			set {_bf::*} to fields of {_b}
+			if title of {_b} is "Template":
+				if size of {_bf::*} is 1:
+					send "[EMBEDS] PASS template copies are independent: %title of {_b}% / %title of {_a}% / %title of {_t}%" to console
+				else:
+					send "[EMBEDS] FAIL template shares its fields: %size of {_bf::*}%" to console
+			else:
+				send "[EMBEDS] FAIL template title: '%title of {_b}%'" to console
+
+			set {_names::*} to embed template names
+			if embed template "b3-embeds-test" exists:
+				send "[EMBEDS] PASS template listed: %{_names::*}%" to console
+			else:
+				send "[EMBEDS] FAIL template not found in %{_names::*}%" to console
+
+			set {_m} to a new message with embed {_b} in event-channel
+			await set {_sent} to the build result of {_m}
+			set {_got::*} to embeds of {_sent}
+			set {_first} to {_got::1}
+			send "[EMBEDS] PASS template sent: %title of {_first}%" to console
+			destroy {_sent}
+		catch {_e::*}:
+			send "[EMBEDS] FAIL template: %{_e::*}%" to console
+
+		delete {_e::*}
+		try:
+			unregister embed template "b3-embeds-test"
+			if embed template "b3-embeds-test" is not registered:
+				send "[EMBEDS] PASS template unregistered: names now '%embed template names%'" to console
+			else:
+				send "[EMBEDS] FAIL template still registered" to console
+		catch {_e::*}:
+			send "[EMBEDS] FAIL unregister: %{_e::*}%" to console
+
+		delete {_e::*}
+		try:
+			set {_x} to a new embed from template "b3-embeds-test"
+		catch {_e::*}:
+			send "[EMBEDS] PASS unknown template refused: %{_e::*}%" to console
+		if {_e::*} is not set:
+			send "[EMBEDS] FAIL unknown template accepted" to console

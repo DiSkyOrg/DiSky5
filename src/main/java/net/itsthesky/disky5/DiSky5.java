@@ -14,6 +14,7 @@ import net.itsthesky.disky5.core.Bot;
 import net.itsthesky.disky5.core.BotManager;
 import net.itsthesky.disky5.api.syntax.SyntaxCollisionCheck;
 import net.itsthesky.disky5.core.DiSkyRuntimeHandler;
+import net.itsthesky.disky5.elements.conditions.CondEmbedTemplateExists;
 import net.itsthesky.disky5.elements.effects.EffLogin;
 import net.itsthesky.disky5.elements.effects.EffDeferInteraction;
 import net.itsthesky.disky5.elements.effects.EffEditInteractionComponents;
@@ -26,6 +27,7 @@ import net.itsthesky.disky5.elements.expressions.ExprLastError;
 import net.itsthesky.disky5.elements.expressions.ExprModalValue;
 import net.itsthesky.disky5.elements.expressions.ExprActivity;
 import net.itsthesky.disky5.elements.expressions.ExprNewBot;
+import net.itsthesky.disky5.elements.expressions.ExprEmbedTemplateNames;
 import net.itsthesky.disky5.elements.expressions.ExprNewEmbed;
 import net.itsthesky.disky5.elements.expressions.ExprNewEmbedField;
 import net.itsthesky.disky5.elements.expressions.ExprNewFileUpload;
@@ -129,6 +131,8 @@ public final class DiSky5 extends JavaPlugin {
 
                 ExprNewEmbed.register();
                 ExprNewEmbedField.register();
+                ExprEmbedTemplateNames.register();
+                CondEmbedTemplateExists.register();
 
                 EffReplyWith.register();
                 ExprNewFileUpload.register();
