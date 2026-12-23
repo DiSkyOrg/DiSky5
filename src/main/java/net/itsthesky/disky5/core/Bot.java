@@ -80,6 +80,7 @@ public final class Bot {
                     .setAutoReconnect(autoReconnect)
                     .setMemberCachePolicy(memberCachePolicy)
                     .enableIntents(intents)
+                    .setAudioModuleConfig(DaveSupport.audioModuleConfig())
                     .addEventListeners(DiSkyEventBus.INSTANCE);
                 if (compression != null) builder.setCompression(compression);
                 if (!cacheFlags.isEmpty()) builder.enableCache(cacheFlags);

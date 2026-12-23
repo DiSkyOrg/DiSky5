@@ -60,6 +60,7 @@ import net.itsthesky.disky5.elements.expressions.permissions.ExprPermissionOverr
 import net.itsthesky.disky5.elements.expressions.polls.ExprPollVoters;
 import net.itsthesky.disky5.elements.structures.StructContextCommand;
 import net.itsthesky.disky5.elements.structures.StructSlashCommand;
+import net.itsthesky.disky5.elements.expressions.voice.ExprConnectedChannel;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.skriptlang.skript.addon.SkriptAddon;
 
@@ -161,6 +162,7 @@ public final class DiSky5 extends JavaPlugin {
                 ExprStickerNamed.register();
                 ExprMemberOfUser.register();
                 ExprForumTag.register();
+                ExprConnectedChannel.register();
                 EffUpdateCommands.register();
                 EffRegisterCommands.register();
                 EffUnregisterCommands.register();

@@ -22,6 +22,7 @@ import net.dv8tion.jda.api.requests.RestAction;
 import net.itsthesky.disky5.annotations.Property;
 import net.itsthesky.disky5.annotations.SkriptType;
 import net.itsthesky.disky5.annotations.docs.Documentation;
+import net.itsthesky.disky5.core.VoiceConnections;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -473,5 +474,45 @@ public final class GuildType {
     @Property(value = "avatar url", shared = true)
     public static @Nullable String avatarUrl(Guild guild) {
         return guild.getIconUrl();
+    }
+
+    @Property("self muted")
+    @Documentation(
+            name = "Guild Self Muted",
+            description = {
+                "Whether the bot shows itself as muted in this guild's voice channels.",
+                "Settable at any time: it applies to the current voice connection, or to the next one. "
+                    + "No 'await' is needed."
+            },
+            examples = {"set self muted of event-guild to true"},
+            since = "5.0.0-b3"
+    )
+    public static Boolean selfMuted(Guild guild) {
+        return VoiceConnections.audioManager(guild).isSelfMuted();
+    }
+
+    @Property.Setter("self muted")
+    public static void setSelfMuted(Guild guild, Boolean muted) {
+        VoiceConnections.audioManager(guild).setSelfMuted(muted);
+    }
+
+    @Property("self deafened")
+    @Documentation(
+            name = "Guild Self Deafened",
+            description = {
+                "Whether the bot shows itself as deafened in this guild's voice channels.",
+                "Settable at any time: it applies to the current voice connection, or to the next one. "
+                    + "No 'await' is needed."
+            },
+            examples = {"set self deafened of event-guild to true"},
+            since = "5.0.0-b3"
+    )
+    public static Boolean selfDeafened(Guild guild) {
+        return VoiceConnections.audioManager(guild).isSelfDeafened();
+    }
+
+    @Property.Setter("self deafened")
+    public static void setSelfDeafened(Guild guild, Boolean deafened) {
+        VoiceConnections.audioManager(guild).setSelfDeafened(deafened);
     }
 }

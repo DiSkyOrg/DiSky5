@@ -1,0 +1,113 @@
+# Voice connections with DAVE (DiSky 5.0.0-b3).
+#
+# Typed by a human in a text channel of the test guild: !b3-audio
+# Every step logs one console line tagged [audio]. Look for "FAIL". The two voice channels it creates are
+# destroyed at the end; it stops early if the bot is already in a voice channel of the guild.
+#
+# Needs: Manage Channels, Manage Roles, View Channel, Connect, Send Messages, and outgoing UDP from the server.
+# The console must not show "Voice is unavailable" or "Using passthrough dave session".
+#
+# Not covered here: the "channel is full" refusal (it needs a second account in the channel).
+
+on message receive seen by "test-bot":
+	if discord content of event-message is "!b3-audio":
+		set {_guild} to event-guild
+		set {_bot} to event-bot
+
+		try:
+			set {_c} to connected voice channel of {_guild}
+			if {_c} is set:
+				send "[audio] FAIL precondition: the bot is already in %name of {_c}%, disconnect it first" to console
+				stop
+			set {_vb} to a new voice channel builder named "disky-audio-a" in {_guild}
+			await set {_a} to the build result of {_vb}
+			set {_vb2} to a new voice channel builder named "disky-audio-b" in {_guild}
+			await set {_b} to the build result of {_vb2}
+			set {_me} to member of self user of {_bot} in {_guild}
+			send "[audio] PASS setup: channels %name of {_a}% and %name of {_b}%, self %name of {_me}%, connected none" to console
+		catch {_e::*}:
+			send "[audio] FAIL setup: %{_e::*}%" to console
+			if {_a} is set:
+				destroy {_a}
+			if {_b} is set:
+				destroy {_b}
+			stop
+
+		try:
+			connect the bot {_bot} to {_a}
+			set {_c} to connected voice channel of {_guild}
+			set {_m::*} to members of {_a}
+			if {_c} is {_a}:
+				send "[audio] PASS connect: connected to %name of {_c}%, members %{_m::*}%" to console
+			else:
+				send "[audio] FAIL connect: connected voice channel is %{_c}%, members %{_m::*}%" to console
+		catch {_e::*}:
+			send "[audio] FAIL connect: %{_e::*}%" to console
+
+		try:
+			set self muted of {_guild} to true
+			set self deafened of {_guild} to true
+			wait 2 seconds
+			set {_mu} to self muted of {_guild}
+			set {_de} to self deafened of {_guild}
+			set {_seen} to "not muted"
+			if {_me} is muted:
+				set {_seen} to "muted"
+			if {_me} is deafened:
+				set {_seen} to "%{_seen}% and deafened"
+			if {_seen} is "muted and deafened":
+				send "[audio] PASS self mute/deafen: %{_mu}% / %{_de}%, Discord shows the bot %{_seen}%" to console
+			else:
+				send "[audio] FAIL self mute/deafen: %{_mu}% / %{_de}%, Discord shows the bot %{_seen}%" to console
+		catch {_e::*}:
+			send "[audio] FAIL self mute/deafen: %{_e::*}%" to console
+
+		try:
+			set self muted of {_guild} to false
+			set self deafened of {_guild} to false
+			wait 2 seconds
+			set {_mu} to self muted of {_guild}
+			set {_de} to self deafened of {_guild}
+			if {_me} is muted:
+				send "[audio] FAIL self unmute: still muted on Discord (%{_mu}% / %{_de}%)" to console
+			else:
+				send "[audio] PASS self unmute: %{_mu}% / %{_de}%" to console
+		catch {_e::*}:
+			send "[audio] FAIL self unmute: %{_e::*}%" to console
+
+		try:
+			connect the bot {_bot} to {_b}
+			set {_c} to the connected audio channel of {_guild}
+			if {_c} is {_b}:
+				send "[audio] PASS move: now in %name of {_c}%" to console
+			else:
+				send "[audio] FAIL move: connected audio channel is %{_c}%" to console
+		catch {_e::*}:
+			send "[audio] FAIL move: %{_e::*}%" to console
+
+		try:
+			disconnect the bot {_bot} from {_guild}
+			set {_c} to connected voice channel of {_guild}
+			if {_c} is not set:
+				send "[audio] PASS disconnect: connected voice channel is %{_c}%" to console
+			else:
+				send "[audio] FAIL disconnect: still in %name of {_c}%" to console
+		catch {_e::*}:
+			send "[audio] FAIL disconnect: %{_e::*}%" to console
+
+		try:
+			await add connect to denied discord permissions of {_me} in {_a}
+			wait 1 second
+			connect the bot {_bot} to {_a}
+			set {_c} to connected voice channel of {_guild}
+			send "[audio] FAIL missing permission: no error, connected to %{_c}% (expected if the bot is an administrator)" to console
+			disconnect from {_guild}
+		catch {_e::*}:
+			send "[audio] PASS missing permission: %{_e::*}%" to console
+
+		try:
+			destroy {_a}
+			destroy {_b}
+			send "[audio] PASS cleanup: channels destroyed" to console
+		catch {_e::*}:
+			send "[audio] FAIL cleanup: %{_e::*}%" to console
