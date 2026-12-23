@@ -3,6 +3,7 @@ package net.itsthesky.disky5.processor.writers;
 import com.squareup.javapoet.*;
 import net.itsthesky.disky5.processor.DiSkyProcessor.MultiTypeContribution;
 import net.itsthesky.disky5.processor.util.NameUtils;
+import net.itsthesky.disky5.processor.util.Patterns;
 import net.itsthesky.disky5.processor.util.SkriptTypes;
 
 import javax.annotation.processing.ProcessingEnvironment;
@@ -59,7 +60,7 @@ public final class MultiTypePropertyWriter {
         cls.addStaticBlock(CodeBlock.of(
             "$T.registerExpression($L.class, $T.class, $T.PROPERTY, $S, $S);\n",
             SkriptTypes.SKRIPT, className, elementClass, SkriptTypes.EXPRESSION_TYPE,
-            "[the] " + name + " of " + slot, slot + "'[s] " + name));
+            "[the] " + Patterns.property(name) + " of " + slot, slot + "'[s] " + Patterns.property(name)));
 
         cls.addField(exprWild, "source", Modifier.PRIVATE);
 

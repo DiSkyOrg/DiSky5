@@ -28,7 +28,7 @@ import org.jetbrains.annotations.Nullable;
 public final class ExprNewBot extends SimpleExpression<Bot> {
 
     public static void register() {
-        ManualSyntax.expression(ExprNewBot.class, Bot.class, false, ExpressionType.SIMPLE, "[a] new discord bot");
+        ManualSyntax.expression(ExprNewBot.class, Bot.class, false, ExpressionType.SIMPLE, "(a|an|[a] new) discord bot");
     }
 
     @Override

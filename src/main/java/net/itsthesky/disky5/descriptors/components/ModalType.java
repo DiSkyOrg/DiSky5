@@ -1,10 +1,12 @@
 package net.itsthesky.disky5.descriptors.components;
 
 import net.dv8tion.jda.api.components.Component;
+import net.itsthesky.disky5.annotations.DirectAdder;
 import net.itsthesky.disky5.annotations.New;
 import net.itsthesky.disky5.annotations.Property;
 import net.itsthesky.disky5.annotations.SkriptType;
 import net.itsthesky.disky5.annotations.docs.Documentation;
+import net.itsthesky.disky5.api.components.DirectAdds;
 import net.itsthesky.disky5.api.components.ComponentBuilder;
 import net.itsthesky.disky5.api.components.ModalBuilder;
 
@@ -20,6 +22,11 @@ import java.util.List;
 public final class ModalType {
 
     private ModalType() {}
+
+    @DirectAdder
+    public static void add(ModalBuilder modal, Object value) {
+        modal.add(DirectAdds.component(value, "a modal"));
+    }
 
     @New("[a] new modal [with] [the] id %string% (named|titled|with [the] title) %string%")
     @Documentation(

@@ -9,12 +9,14 @@ import net.itsthesky.disky5.processor.handlers.EffectHandler.Param;
 import net.itsthesky.disky5.processor.handlers.EffectHandler.Slot;
 import net.itsthesky.disky5.processor.util.Log;
 import net.itsthesky.disky5.processor.util.NameUtils;
+import net.itsthesky.disky5.processor.util.Patterns;
 import net.itsthesky.disky5.processor.util.TypeUtils;
 
 import javax.annotation.processing.ProcessingEnvironment;
 import javax.lang.model.element.ExecutableElement;
 import javax.lang.model.element.TypeElement;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -33,7 +35,7 @@ public final class BuilderHandler {
 
     public static void collectFactory(ProcessingEnvironment env, ExecutableElement method, New factory,
                                       Map<String, String> jdaFqnByCodeName, Map<String, NewSpec> sink) {
-        List<String> patterns = List.of(factory.value());
+        List<String> patterns = Arrays.stream(factory.value()).map(Patterns::factory).toList();
         if (patterns.isEmpty()) {
             Log.error(env, "@New needs at least one pattern", method);
             return;

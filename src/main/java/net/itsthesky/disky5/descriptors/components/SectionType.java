@@ -1,10 +1,12 @@
 package net.itsthesky.disky5.descriptors.components;
 
 import net.dv8tion.jda.api.components.Component;
+import net.itsthesky.disky5.annotations.DirectAdder;
 import net.itsthesky.disky5.annotations.New;
 import net.itsthesky.disky5.annotations.Property;
 import net.itsthesky.disky5.annotations.SkriptType;
 import net.itsthesky.disky5.annotations.docs.Documentation;
+import net.itsthesky.disky5.api.components.DirectAdds;
 import net.itsthesky.disky5.api.components.ComponentBuilder;
 import net.itsthesky.disky5.api.components.SectionBuilder;
 import org.jetbrains.annotations.Nullable;
@@ -21,6 +23,11 @@ import java.util.List;
 public final class SectionType {
 
     private SectionType() {}
+
+    @DirectAdder
+    public static void add(SectionBuilder section, Object value) {
+        section.add(DirectAdds.component(value, "a section"));
+    }
 
     @New("[a] new [container] section [with [the] accessory %-component%] [with [the] text[s] %-strings%]")
     @Documentation(

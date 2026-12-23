@@ -11,10 +11,12 @@ import net.dv8tion.jda.api.requests.RestAction;
 import net.dv8tion.jda.api.requests.restaction.WebhookMessageCreateAction;
 import net.dv8tion.jda.api.utils.FileUpload;
 import net.itsthesky.disky5.annotations.Build;
+import net.itsthesky.disky5.annotations.DirectAdder;
 import net.itsthesky.disky5.annotations.New;
 import net.itsthesky.disky5.annotations.Property;
 import net.itsthesky.disky5.annotations.SkriptType;
 import net.itsthesky.disky5.annotations.docs.Documentation;
+import net.itsthesky.disky5.api.components.DirectAdds;
 import net.itsthesky.disky5.api.components.ComponentBuilder;
 import net.itsthesky.disky5.api.components.MessageComponents;
 import net.itsthesky.disky5.core.MessagePayloads;
@@ -35,6 +37,16 @@ import java.util.List;
 public final class WebhookMessageActionType {
 
     private WebhookMessageActionType() {}
+
+    @DirectAdder
+    public static void add(WebhookMessageCreateAction action, Object value) {
+        switch (value) {
+            case ComponentBuilder<?> component -> addComponent(action, component);
+            case EmbedBuilder embed -> action.addEmbeds(embed.build());
+            case FileUpload file -> addAttachment(action, file);
+            default -> throw DirectAdds.refused(value, "a webhook message; only components, embeds and file uploads can");
+        }
+    }
 
     @New("[a] new webhook message with [the] content %string% (for|through|using) [the] [webhook] [client] %webhookclient%")
     @Documentation(

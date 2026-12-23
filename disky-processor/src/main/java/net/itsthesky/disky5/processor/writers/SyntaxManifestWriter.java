@@ -1,5 +1,6 @@
 package net.itsthesky.disky5.processor.writers;
 
+import net.itsthesky.disky5.processor.util.Patterns;
 import net.itsthesky.disky5.processor.util.Versions;
 import com.squareup.javapoet.*;
 import net.itsthesky.disky5.processor.DiSkyProcessor.EntityRecord;
@@ -199,8 +200,8 @@ public final class SyntaxManifestWriter {
 
     private static List<String> propertyPatterns(String name, String entityId) {
         List<String> p = new ArrayList<>();
-        p.add("[the] " + name + " of %" + entityId + "%");
-        p.add("%" + entityId + "%'s " + name);
+        p.add("[the] " + Patterns.property(name) + " of %" + entityId + "%");
+        p.add("%" + entityId + "%'s " + Patterns.property(name));
         return p;
     }
 

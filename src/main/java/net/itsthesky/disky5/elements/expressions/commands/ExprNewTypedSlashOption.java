@@ -45,7 +45,7 @@ public final class ExprNewTypedSlashOption extends SimpleExpression<SlashOptionH
 
     public static void register() {
         ManualSyntax.expression(ExprNewTypedSlashOption.class, SlashOptionHolder.class, false, ExpressionType.COMBINED,
-            "[a] new typed %*classinfo% [slash] option (named|with [the] name) %string% with [the] desc[ription] %string%");
+            "(a|an|[a] new) typed %*classinfo% [slash] option (named|with [the] name) %string% with [the] desc[ription] %string%");
     }
 
     @Override

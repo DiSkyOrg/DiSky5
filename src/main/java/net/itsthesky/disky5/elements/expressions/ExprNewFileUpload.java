@@ -57,12 +57,12 @@ public final class ExprNewFileUpload extends SimpleExpression<FileUpload> {
 
     public static void register() {
         List<String> patterns = new ArrayList<>(List.of(
-            "[a] new file upload from [local] file %string%" + SUFFIX,
-            "[a] new file upload from ur(l|i) %string%" + SUFFIX,
-            "[a] new file upload from attachment %attachment%" + SUFFIX));
+            "(a|an|[a] new) file upload from [local] file %string%" + SUFFIX,
+            "(a|an|[a] new) file upload from ur(l|i) %string%" + SUFFIX,
+            "(a|an|[a] new) file upload from attachment %attachment%" + SUFFIX));
         // %image% only exists when SkImage2 registers it; a pattern naming an unknown type fails to register.
         if (Bukkit.getPluginManager().getPlugin("SkImage2") != null)
-            patterns.add("[a] new file upload from image %image%" + SUFFIX);
+            patterns.add("(a|an|[a] new) file upload from image %image%" + SUFFIX);
         ManualSyntax.expression(ExprNewFileUpload.class, FileUpload.class, false, ExpressionType.COMBINED,
             patterns.toArray(new String[0]));
     }

@@ -1,10 +1,12 @@
 package net.itsthesky.disky5.descriptors.components;
 
 import net.dv8tion.jda.api.components.checkboxgroup.CheckboxGroupOption;
+import net.itsthesky.disky5.annotations.DirectAdder;
 import net.itsthesky.disky5.annotations.New;
 import net.itsthesky.disky5.annotations.Property;
 import net.itsthesky.disky5.annotations.SkriptType;
 import net.itsthesky.disky5.annotations.docs.Documentation;
+import net.itsthesky.disky5.api.components.DirectAdds;
 import net.itsthesky.disky5.api.components.CheckboxGroupBuilder;
 import net.itsthesky.disky5.api.components.SelectOptionBuilder;
 import org.jetbrains.annotations.Nullable;
@@ -21,6 +23,11 @@ import java.util.List;
 public final class CheckboxGroupType {
 
     private CheckboxGroupType() {}
+
+    @DirectAdder
+    public static void add(CheckboxGroupBuilder group, Object value) {
+        addOption(group, DirectAdds.typed(value, SelectOptionBuilder.class, "a checkbox group"));
+    }
 
     @New("[a] new checkbox group [with] [the] id %string% (named|labeled|with [the] label) %string%")
     @Documentation(

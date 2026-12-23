@@ -8,6 +8,7 @@ import net.itsthesky.disky5.processor.DescriptorContext;
 import net.itsthesky.disky5.processor.DiSkyProcessor;
 import net.itsthesky.disky5.processor.util.DocsUtils;
 import net.itsthesky.disky5.processor.util.NameUtils;
+import net.itsthesky.disky5.processor.util.Patterns;
 import net.itsthesky.disky5.processor.util.SkriptTypes;
 import net.itsthesky.disky5.processor.util.TypeUtils;
 import net.itsthesky.disky5.processor.util.Log;
@@ -204,7 +205,7 @@ public final class PropertyHandler implements DescriptorHandler {
 
         cls.addStaticBlock(CodeBlock.of(
             "register($L.class, $T.class, $S, $S);\n",
-            className, returnClass, model.name(), ctx.codeName + "s"));
+            className, returnClass, Patterns.property(model.name()), ctx.codeName + "s"));
 
         if (pureRest)
             cls.addMethod(buildPureRestInit(model.name()));
@@ -298,7 +299,7 @@ public final class PropertyHandler implements DescriptorHandler {
 
         cls.addStaticBlock(CodeBlock.of(
             "register($L.class, $T.class, $S, $S);\n",
-            className, elementClass, model.name(), ctx.codeName + "s"));
+            className, elementClass, Patterns.property(model.name()), ctx.codeName + "s"));
 
         if (pureRest)
             cls.addMethod(buildPureRestInit(model.name()));

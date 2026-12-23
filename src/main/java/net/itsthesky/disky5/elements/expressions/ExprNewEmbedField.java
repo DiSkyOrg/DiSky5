@@ -32,8 +32,8 @@ public final class ExprNewEmbedField extends SimpleExpression<MessageEmbed.Field
 
     public static void register() {
         ManualSyntax.expression(ExprNewEmbedField.class, MessageEmbed.Field.class, false, ExpressionType.COMBINED,
-                "[a] new [embed] field (named|with name) %string% with [the] value %string% [[with] inline %-boolean%]",
-                "[a] new inline [embed] field (named|with name) %string% with [the] value %string%");
+                "(a|an|[a] new) [embed] field (named|with name) %string% with [the] value %string% [[with] inline %-boolean%]",
+                "(a|an|[a] new) inline [embed] field (named|with name) %string% with [the] value %string%");
     }
 
     @Override

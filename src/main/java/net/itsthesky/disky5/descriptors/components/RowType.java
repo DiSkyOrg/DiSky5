@@ -1,10 +1,12 @@
 package net.itsthesky.disky5.descriptors.components;
 
 import net.dv8tion.jda.api.components.Component;
+import net.itsthesky.disky5.annotations.DirectAdder;
 import net.itsthesky.disky5.annotations.New;
 import net.itsthesky.disky5.annotations.Property;
 import net.itsthesky.disky5.annotations.SkriptType;
 import net.itsthesky.disky5.annotations.docs.Documentation;
+import net.itsthesky.disky5.api.components.DirectAdds;
 import net.itsthesky.disky5.api.components.ComponentBuilder;
 import net.itsthesky.disky5.api.components.RowBuilder;
 import org.jetbrains.annotations.Nullable;
@@ -21,6 +23,11 @@ import java.util.List;
 public final class RowType {
 
     private RowType() {}
+
+    @DirectAdder
+    public static void add(RowBuilder row, Object value) {
+        row.add(DirectAdds.component(value, "a row"));
+    }
 
     @New("[a] new [component[s]] row [with [the] [components] %-components%]")
     @Documentation(
@@ -42,10 +49,14 @@ public final class RowType {
         name = "Components",
         description = {"The components inside a row, a container, a section, a modal or a message builder.",
             "Add a component to it; the component is copied at that moment. Remove one by its unique id.",
+            "'components of' is optional when adding: 'add {_button} to {_container}' does the same, and a text added "
+                + "that way becomes a text display. A message builder also takes embeds and file uploads directly.",
             "On a message builder, a bare button joins the last row of buttons when it has room, a bare "
                 + "dropdown gets a row of its own, and any container, section, text display, separator, "
                 + "media gallery or file display switches the message to components V2 (no content, no embed)."},
         examples = {"add {_button} to components of {_message}",
+            "add {_button} to {_message}",
+            "add \"Hello world\" to {_section}",
             "add {_dropdown} to components of {_row}",
             "add {_input} to components of {_modal}",
             "add {_section} to components of {_container}",

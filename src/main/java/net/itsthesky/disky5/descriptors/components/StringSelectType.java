@@ -1,10 +1,12 @@
 package net.itsthesky.disky5.descriptors.components;
 
 import net.dv8tion.jda.api.components.selections.SelectOption;
+import net.itsthesky.disky5.annotations.DirectAdder;
 import net.itsthesky.disky5.annotations.New;
 import net.itsthesky.disky5.annotations.Property;
 import net.itsthesky.disky5.annotations.SkriptType;
 import net.itsthesky.disky5.annotations.docs.Documentation;
+import net.itsthesky.disky5.api.components.DirectAdds;
 import net.itsthesky.disky5.api.components.SelectOptionBuilder;
 import net.itsthesky.disky5.api.components.StringSelectBuilder;
 import org.jetbrains.annotations.Nullable;
@@ -22,6 +24,11 @@ import java.util.List;
 public final class StringSelectType {
 
     private StringSelectType() {}
+
+    @DirectAdder
+    public static void add(StringSelectBuilder menu, Object value) {
+        addOption(menu, DirectAdds.typed(value, SelectOptionBuilder.class, "a dropdown"));
+    }
 
     @New("[a] new [string] drop[( |-)]down [with] [the] id %string%")
     @Documentation(

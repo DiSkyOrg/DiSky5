@@ -69,7 +69,8 @@ public final class SyntaxCollisionCheck {
 
         Bukkit.getConsoleSender().sendMessage("[DiSky] " + shadowed.size()
             + " syntax(es) are ambiguous with an earlier-registered one. On an untyped variable the");
-        Bukkit.getConsoleSender().sendMessage("[DiSky] other syntax is tried first, and if it accepts the operand DiSky's never runs:");
+        Bukkit.getConsoleSender().sendMessage("[DiSky] other syntax is tried first, and if it accepts the operand DiSky's never runs"
+            + " (for a property, write 'discord' before its name to force DiSky's):");
         for (String line : shadowed)
             Bukkit.getConsoleSender().sendMessage("[DiSky]   " + line);
     }

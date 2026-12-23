@@ -6,6 +6,7 @@ import com.squareup.javapoet.TypeName;
 import net.itsthesky.disky5.annotations.Build;
 import net.itsthesky.disky5.annotations.Comparator;
 import net.itsthesky.disky5.annotations.Converter;
+import net.itsthesky.disky5.annotations.DirectAdder;
 import net.itsthesky.disky5.annotations.Effect;
 import net.itsthesky.disky5.annotations.Getter;
 import net.itsthesky.disky5.annotations.New;
@@ -24,6 +25,7 @@ import net.itsthesky.disky5.processor.handlers.GetterHandler;
 import net.itsthesky.disky5.processor.handlers.PropertyHandler;
 import net.itsthesky.disky5.processor.util.Log;
 import net.itsthesky.disky5.processor.util.NameUtils;
+import net.itsthesky.disky5.processor.util.Patterns;
 import net.itsthesky.disky5.processor.util.TypeUtils;
 import net.itsthesky.disky5.processor.util.Versions;
 import net.itsthesky.disky5.processor.writers.BuilderWriter;
@@ -61,6 +63,7 @@ import java.util.Set;
     "net.itsthesky.disky5.annotations.Condition",
     "net.itsthesky.disky5.annotations.Effect",
     "net.itsthesky.disky5.annotations.New",
+    "net.itsthesky.disky5.annotations.DirectAdder",
     "net.itsthesky.disky5.annotations.Build",
     "net.itsthesky.disky5.annotations.Getter",
     "net.itsthesky.disky5.annotations.Getter.Retrieve",
@@ -101,6 +104,7 @@ public final class DiSkyProcessor extends AbstractProcessor {
     public synchronized void init(ProcessingEnvironment env) {
         super.init(env);
         Versions.init(env);
+        Patterns.reset();
     }
 
     @Override
@@ -128,8 +132,12 @@ public final class DiSkyProcessor extends AbstractProcessor {
 
                 ClassName jda = ClassName.bestGuess(ctx.jdaType);
                 String code = annotation.name();
+                if (code.endsWith("u"))
+                    Log.error(processingEnv, "Skript reads '" + code + "s' as a singular (the -us rule of "
+                        + "Utils.isPlural) and fails on every pattern using it; pick another type name", descriptor);
                 typesByDescriptor.put(ctx.descriptorFqn,
-                    new TypeInfo(jda, code, code + "s?", NameUtils.capitalize(code), parentDescriptorFqn));
+                    new TypeInfo(jda, code, code + "s?", NameUtils.capitalize(code), parentDescriptorFqn,
+                        ClassName.get(descriptor), findDirectAdder(descriptor)));
 
                 recordEntity(descriptor, ctx, code);
                 collectSharedContributions(descriptor, code);
@@ -349,6 +357,20 @@ public final class DiSkyProcessor extends AbstractProcessor {
         }
     }
 
+    private String findDirectAdder(TypeElement descriptor) {
+        for (Element e : descriptor.getEnclosedElements()) {
+            if (e.getKind() != ElementKind.METHOD || e.getAnnotation(DirectAdder.class) == null) continue;
+            ExecutableElement m = (ExecutableElement) e;
+            if (m.getParameters().size() != 2 || !m.getModifiers().contains(Modifier.STATIC)
+                    || !m.getParameters().get(1).asType().toString().equals("java.lang.Object")) {
+                Log.error(processingEnv, "a @DirectAdder method must be static and take (owner, Object value)", m);
+                return null;
+            }
+            return m.getSimpleName().toString();
+        }
+        return null;
+    }
+
     private static String findAliasMethod(TypeElement holder) {
         for (Element e : holder.getEnclosedElements()) {
             if (e.getKind() == ElementKind.METHOD && e.getAnnotation(EnumAliases.class) != null)
@@ -483,6 +505,7 @@ public final class DiSkyProcessor extends AbstractProcessor {
                     nameToDescriptors.computeIfAbsent(st.value(), k -> new LinkedHashSet<>()).add(dfqn);
             }
         }
+        Patterns.declare(nameToDescriptors.keySet());
         Set<String> multi = new LinkedHashSet<>();
         for (Map.Entry<String, Set<String>> en : nameToDescriptors.entrySet())
             if (en.getValue().size() >= 2) multi.add(en.getKey());
@@ -517,7 +540,8 @@ public final class DiSkyProcessor extends AbstractProcessor {
     }
 
     public record TypeInfo(ClassName jdaType, String codeName, String userPattern,
-                           String displayName, String parentDescriptorFqn) {}
+                           String displayName, String parentDescriptorFqn,
+                           ClassName descriptor, String directAdder) {}
 
     public record EnumInfo(ClassName jdaType, String codeName, String userPattern,
                            String displayName, ClassName holder, String aliasMethod) {}

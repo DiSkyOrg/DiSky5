@@ -24,6 +24,7 @@ public final class SkriptTypes {
     public static final ClassName DISKY_CHANGEABLE              = ClassName.get("net.itsthesky.disky5.api.async", "DiSkyChangeable");
     public static final ClassName DISKY_RUNTIME_HANDLER         = ClassName.get("net.itsthesky.disky5.core", "DiSkyRuntimeHandler");
     public static final ClassName CONVERSIONS                   = ClassName.get("net.itsthesky.disky5.core", "Conversions");
+    public static final ClassName DIRECT_CHANGER                = ClassName.get("net.itsthesky.disky5.core", "DirectChanger");
     public static final ClassName ASYNC_EFFECT                  = ClassName.get("net.itsthesky.disky5.api.async", "AsyncEffect");
     public static final ClassName NODE                          = ClassName.get("ch.njol.skript.config", "Node");
 

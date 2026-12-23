@@ -1,10 +1,12 @@
 package net.itsthesky.disky5.descriptors.components;
 
 import net.dv8tion.jda.api.components.radiogroup.RadioGroupOption;
+import net.itsthesky.disky5.annotations.DirectAdder;
 import net.itsthesky.disky5.annotations.New;
 import net.itsthesky.disky5.annotations.Property;
 import net.itsthesky.disky5.annotations.SkriptType;
 import net.itsthesky.disky5.annotations.docs.Documentation;
+import net.itsthesky.disky5.api.components.DirectAdds;
 import net.itsthesky.disky5.api.components.RadioGroupBuilder;
 import net.itsthesky.disky5.api.components.SelectOptionBuilder;
 import org.jetbrains.annotations.Nullable;
@@ -21,6 +23,11 @@ import java.util.List;
 public final class RadioGroupType {
 
     private RadioGroupType() {}
+
+    @DirectAdder
+    public static void add(RadioGroupBuilder group, Object value) {
+        addOption(group, DirectAdds.typed(value, SelectOptionBuilder.class, "a radio group"));
+    }
 
     @New("[a] new radio group [with] [the] id %string% (named|labeled|with [the] label) %string%")
     @Documentation(

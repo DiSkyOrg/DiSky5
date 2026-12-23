@@ -11,10 +11,12 @@ import net.dv8tion.jda.api.requests.RestAction;
 import net.dv8tion.jda.api.requests.restaction.MessageCreateAction;
 import net.dv8tion.jda.api.utils.FileUpload;
 import net.itsthesky.disky5.annotations.Build;
+import net.itsthesky.disky5.annotations.DirectAdder;
 import net.itsthesky.disky5.annotations.New;
 import net.itsthesky.disky5.annotations.Property;
 import net.itsthesky.disky5.annotations.SkriptType;
 import net.itsthesky.disky5.annotations.docs.Documentation;
+import net.itsthesky.disky5.api.components.DirectAdds;
 import net.itsthesky.disky5.api.components.ComponentBuilder;
 import net.itsthesky.disky5.api.components.MessageComponents;
 import net.itsthesky.disky5.api.polls.PollBuilder;
@@ -35,6 +37,16 @@ import java.util.List;
 public final class MessageActionType {
 
     private MessageActionType() {}
+
+    @DirectAdder
+    public static void add(MessageCreateAction action, Object value) {
+        switch (value) {
+            case ComponentBuilder<?> component -> addComponent(action, component);
+            case EmbedBuilder embed -> addEmbeds(action, new EmbedBuilder[]{embed});
+            case FileUpload file -> addAttachment(action, file);
+            default -> throw DirectAdds.refused(value, "a message; only components, embeds and file uploads can");
+        }
+    }
 
     @New("[a] new message with [the] content %string% in [the] [channel] %messagechannel%")
     @Documentation(

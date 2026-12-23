@@ -1,5 +1,6 @@
 package net.itsthesky.disky5.processor.writers;
 
+import com.squareup.javapoet.CodeBlock;
 import com.squareup.javapoet.JavaFile;
 import com.squareup.javapoet.MethodSpec;
 import com.squareup.javapoet.ParameterizedTypeName;
@@ -42,9 +43,12 @@ public final class TypeRegistryWriter {
                 .beginControlFlow("if ($T.getExactClassInfo($T.class) == null)",
                         SkriptTypes.CLASSES, t.jdaType())
                 .addStatement(
-                    "$T.registerClass(new $T<>($T.class, $S).user($S).name($S).parser($L))",
+                    "$T.registerClass(new $T<>($T.class, $S).user($S).name($S).parser($L)$L)",
                     SkriptTypes.CLASSES, SkriptTypes.CLASS_INFO, t.jdaType(),
-                    t.codeName(), t.userPattern(), t.displayName(), parser)
+                    t.codeName(), t.userPattern(), t.displayName(), parser,
+                    t.directAdder() == null ? CodeBlock.of("")
+                        : CodeBlock.of(".changer(new $T<$T>($T::$L))", SkriptTypes.DIRECT_CHANGER,
+                            t.jdaType(), t.descriptor(), t.directAdder()))
                 .endControlFlow();
         }
 

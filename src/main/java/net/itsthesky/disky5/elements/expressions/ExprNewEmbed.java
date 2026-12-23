@@ -21,7 +21,7 @@ import org.jetbrains.annotations.Nullable;
     """
     set {_embed} to a new discord embed
     set title of {_embed} to "Hello"
-    set description of {_embed} to "World"
+    set discord description of {_embed} to "World"
     set color of {_embed} to red
     loop 5 times:
         add (a new field named "Ping" with value "%random number between loop-value and loop-value + 100%ms" with inline true) to fields of {_embed}
@@ -32,7 +32,7 @@ public final class ExprNewEmbed extends SimpleExpression<EmbedBuilder> {
 
     public static void register() {
         ManualSyntax.expression(ExprNewEmbed.class, EmbedBuilder.class, false, ExpressionType.SIMPLE,
-            "[a] new [discord] [message] embed");
+            "(a|an|[a] new) [discord] [message] embed");
     }
 
     @Override

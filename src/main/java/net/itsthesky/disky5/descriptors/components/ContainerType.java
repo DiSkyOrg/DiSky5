@@ -2,10 +2,12 @@ package net.itsthesky.disky5.descriptors.components;
 
 import ch.njol.skript.util.Color;
 import net.dv8tion.jda.api.components.Component;
+import net.itsthesky.disky5.annotations.DirectAdder;
 import net.itsthesky.disky5.annotations.New;
 import net.itsthesky.disky5.annotations.Property;
 import net.itsthesky.disky5.annotations.SkriptType;
 import net.itsthesky.disky5.annotations.docs.Documentation;
+import net.itsthesky.disky5.api.components.DirectAdds;
 import net.itsthesky.disky5.api.components.ComponentBuilder;
 import net.itsthesky.disky5.api.components.ContainerBuilder;
 import net.itsthesky.disky5.core.Conversions;
@@ -23,6 +25,11 @@ import java.util.List;
 public final class ContainerType {
 
     private ContainerType() {}
+
+    @DirectAdder
+    public static void add(ContainerBuilder container, Object value) {
+        container.add(DirectAdds.component(value, "a container"));
+    }
 
     @New("[a] new [discord] container [with [the] [components] %-components%]")
     @Documentation(
