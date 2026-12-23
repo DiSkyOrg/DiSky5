@@ -59,9 +59,23 @@ public final class RoleActions {
     // Target index is clamped to the roles the bot can actually reorder, so hitting the top or bottom
     // is a no-op instead of a throw.
     private static RestAction<Void> shift(Role role, @Nullable Number times, boolean up) {
+        RoleOrderAction action = role.getGuild().modifyRolePositions(true).selectPosition(role);
+        int selected = action.getSelectedPosition();
+        return moveClamped(action, role.getGuild(), selected + (up ? steps(times) : -steps(times)));
+    }
+
+    public static RestAction<Void> moveTo(Role role, int position) {
+        if (role.isPublicRole())
+            throw new IllegalArgumentException("the everyone role cannot be moved");
         Guild guild = role.getGuild();
+        if (!guild.getSelfMember().canInteract(role))
+            throw new IllegalArgumentException("the bot cannot move the role '" + role.getName()
+                + "': it is not below the bot's highest role");
+        return moveClamped(guild.modifyRolePositions(true).selectPosition(role), guild, position);
+    }
+
+    private static RestAction<Void> moveClamped(RoleOrderAction action, Guild guild, int position) {
         Member self = guild.getSelfMember();
-        RoleOrderAction action = guild.modifyRolePositions(true).selectPosition(role);
         List<Role> order = action.getCurrentOrder();
 
         int highest = -1;
@@ -72,9 +86,8 @@ public final class RoleActions {
             throw new IllegalArgumentException("the bot cannot reorder any role of '"
                 + guild.getName() + "'");
 
-        int selected = action.getSelectedPosition();
-        int target = Math.max(0, Math.min(highest, selected + (up ? steps(times) : -steps(times))));
-        return target == selected ? action : action.moveTo(target);
+        int target = Math.max(0, Math.min(highest, position));
+        return target == action.getSelectedPosition() ? action : action.moveTo(target);
     }
 
     // Uses moveTo, not moveAbove/moveBelow: those append a moveUp/moveDown of one, which throws

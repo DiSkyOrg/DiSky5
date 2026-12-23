@@ -1,6 +1,11 @@
 package net.itsthesky.disky5.api.emotes;
 
+import net.dv8tion.jda.api.entities.Icon;
+import net.dv8tion.jda.api.requests.RestAction;
 import net.dv8tion.jda.api.utils.FileUpload;
+import net.itsthesky.disky5.DiSky5;
+import net.itsthesky.disky5.core.DiSkyRuntimeHandler;
+import org.bukkit.Bukkit;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
@@ -10,10 +15,13 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.net.URI;
+import java.util.function.Function;
 
 public final class ImageSource {
 
     private ImageSource() {}
+
+    public static final int MAX_ICON_BYTES = 10 * 1024 * 1024;
 
     public enum Format { PNG, JPEG, GIF, WEBP, LOTTIE }
 
@@ -33,6 +41,38 @@ public final class ImageSource {
             throw new IllegalArgumentException("the " + what + " read from " + label + " is larger than "
                 + maxBytes / 1024 + " KB, the maximum Discord accepts");
         return data;
+    }
+
+    public static Icon icon(Object source, int maxBytes, String what) {
+        byte[] data = read(source, maxBytes, what);
+        Format format = detect(data);
+        Icon.IconType type = format == null ? null : switch (format) {
+            case PNG -> Icon.IconType.PNG;
+            case JPEG -> Icon.IconType.JPEG;
+            case GIF -> Icon.IconType.GIF;
+            case WEBP -> Icon.IconType.WEBP;
+            case LOTTIE -> null;
+        };
+        if (type == null)
+            throw new IllegalStateException("the " + what + " is not a PNG, JPEG, GIF or WEBP image");
+        return Icon.from(data, type);
+    }
+
+    // A null or blank source removes the image. Reading it can take seconds, so it never happens on the main thread.
+    public static void upload(@Nullable String source, String what, Function<Icon, RestAction<?>> change) {
+        Runnable task = () -> change.apply(
+            source == null || source.isBlank() ? null : icon(source, MAX_ICON_BYTES, what)).complete();
+        if (!Bukkit.isPrimaryThread()) {
+            task.run();
+            return;
+        }
+        Bukkit.getScheduler().runTaskAsynchronously(DiSky5.getInstance(), () -> {
+            try {
+                task.run();
+            } catch (Throwable t) {
+                DiSkyRuntimeHandler.error(t);
+            }
+        });
     }
 
     public static @Nullable Format detect(byte[] data) {

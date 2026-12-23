@@ -407,6 +407,7 @@ public final class DiSkyProcessor extends AbstractProcessor {
             String setterMethod = null;
             ClassName setterValueType = null;
             boolean setterRest = false;
+            boolean setterClearable = setter != null && setter.getAnnotation(Property.Setter.class).clearable();
             if (setter != null) {
                 if (setter.getParameters().size() != 2) {
                     processingEnv.getMessager().printMessage(Diagnostic.Kind.ERROR,
@@ -423,7 +424,8 @@ public final class DiSkyProcessor extends AbstractProcessor {
 
             sharedContributions.add(new SharedContribution(
                 p.value(), codeName, paramType, ClassName.get(descriptor),
-                m.getSimpleName().toString(), returnBoxed, setterMethod, setterValueType, setterRest));
+                m.getSimpleName().toString(), returnBoxed, setterMethod, setterValueType, setterRest,
+                setterClearable));
         }
 
         for (Element e : descriptor.getEnclosedElements()) {
@@ -446,7 +448,7 @@ public final class DiSkyProcessor extends AbstractProcessor {
                 && TypeUtils.isRestAction(processingEnv, m.getReturnType());
             sharedContributions.add(new SharedContribution(
                 s.value(), codeName, paramType, ClassName.get(descriptor),
-                null, valueType.toString(), m.getSimpleName().toString(), valueType, rest));
+                null, valueType.toString(), m.getSimpleName().toString(), valueType, rest, s.clearable()));
         }
     }
 
@@ -552,7 +554,8 @@ public final class DiSkyProcessor extends AbstractProcessor {
 
     public record SharedContribution(String sharedName, String codeName, ClassName paramType,
                                      ClassName owner, String method, String returnTypeBoxed,
-                                     String setterMethod, ClassName setterValueType, boolean setterRest) {
+                                     String setterMethod, ClassName setterValueType, boolean setterRest,
+                                     boolean setterClearable) {
         public boolean settable() { return setterMethod != null; }
     }
 
@@ -561,6 +564,7 @@ public final class DiSkyProcessor extends AbstractProcessor {
     public record MultiTypeContribution(String name, String codeName, ClassName jdaType, ClassName descriptor,
                                         String getter, String elementTypeFqn, boolean multi, boolean array,
                                         String setter, ClassName setterValueType, boolean setterArray, boolean setterRest,
+                                        boolean setterClearable,
                                         String adder, ClassName adderValueType, boolean adderArray, boolean adderRest,
                                         String remover, ClassName removerValueType, boolean removerArray, boolean removerRest,
                                         String retrieve, boolean retrieveRest) {}

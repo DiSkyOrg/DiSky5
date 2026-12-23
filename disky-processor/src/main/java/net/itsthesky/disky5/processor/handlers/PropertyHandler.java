@@ -84,6 +84,7 @@ public final class PropertyHandler implements DescriptorHandler {
         }
 
         String setterName = null; ClassName setterVal = null; boolean setterArray = false; boolean setterRest = false;
+        boolean setterClearable = isClearable(model.setter());
         if (model.setter() != null) {
             setterName = model.setter().getSimpleName().toString();
             setterVal  = valueParamClass(model.setter());
@@ -115,7 +116,7 @@ public final class PropertyHandler implements DescriptorHandler {
             ClassName.bestGuess(ctx.jdaType), ClassName.bestGuess(ctx.descriptorFqn),
             model.getter() == null ? null : model.getter().getSimpleName().toString(),
             elementFqn, multi, array,
-            setterName, setterVal, setterArray, setterRest, adderName, adderVal, adderArray, adderRest,
+            setterName, setterVal, setterArray, setterRest, setterClearable, adderName, adderVal, adderArray, adderRest,
             removerName, removerVal, removerArray, removerRest, retrieveName, retrieveRest));
 
         recordSyntax(ctx, model, elementFqn, multi);
@@ -410,6 +411,9 @@ public final class PropertyHandler implements DescriptorHandler {
         if (model.remover() != null)
             accept.addStatement("if (mode == $T.REMOVE) return new Class[]{ $T[].class }",
                 SkriptTypes.CHANGER_MODE, valueParamClass(model.remover()));
+        if (isClearable(model.setter()) && !isArrayValueParam(model.setter()))
+            accept.addStatement("if (mode == $T.DELETE || mode == $T.RESET) return new Class[]{ $T.class }",
+                SkriptTypes.CHANGER_MODE, SkriptTypes.CHANGER_MODE, valueParamClass(model.setter()));
         accept.addStatement("return null");
 
         cls.addMethod(MethodSpec.methodBuilder("acceptChange")
@@ -430,7 +434,10 @@ public final class PropertyHandler implements DescriptorHandler {
 
         boolean open = false;
         if (model.setter() != null) {
-            if (isArrayValueParam(model.setter()))
+            if (isClearable(model.setter()) && !isArrayValueParam(model.setter()))
+                change.beginControlFlow("if (mode == $T.SET || mode == $T.DELETE || mode == $T.RESET)",
+                    SkriptTypes.CHANGER_MODE, SkriptTypes.CHANGER_MODE, SkriptTypes.CHANGER_MODE);
+            else if (isArrayValueParam(model.setter()))
                 change.beginControlFlow("if (mode == $T.SET || mode == $T.DELETE)",
                     SkriptTypes.CHANGER_MODE, SkriptTypes.CHANGER_MODE);
             else
@@ -514,6 +521,10 @@ public final class PropertyHandler implements DescriptorHandler {
         return ClassName.bestGuess(TypeUtils.boxed(TypeUtils.arrayComponent(raw)));
     }
 
+    private static boolean isClearable(ExecutableElement setter) {
+        return setter != null && setter.getAnnotation(Property.Setter.class).clearable();
+    }
+
     private static boolean isArrayValueParam(ExecutableElement mutator) {
         return TypeUtils.isArray(TypeUtils.paramType(mutator.getParameters().get(1).asType().toString()));
     }
@@ -554,7 +565,9 @@ public final class PropertyHandler implements DescriptorHandler {
         if (model.setter() != null)  changeModes.add("SET");
         if (model.adder() != null)   changeModes.add("ADD");
         if (model.remover() != null) changeModes.add("REMOVE");
-        if (model.setter() != null && isArrayValueParam(model.setter())) changeModes.add("DELETE");
+        if (model.setter() != null && (isArrayValueParam(model.setter()) || isClearable(model.setter())))
+            changeModes.add("DELETE");
+        if (isClearable(model.setter())) changeModes.add("RESET");
 
         boolean retrieve   = model.retrieve() != null;
         boolean retrieveOnly = retrieve && model.getter() == null;

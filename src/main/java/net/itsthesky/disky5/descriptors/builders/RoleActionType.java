@@ -3,6 +3,7 @@ package net.itsthesky.disky5.descriptors.builders;
 import ch.njol.skript.util.Color;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Role;
+import net.dv8tion.jda.api.entities.RoleColors;
 import net.dv8tion.jda.api.requests.RestAction;
 import net.dv8tion.jda.api.requests.restaction.RoleAction;
 import net.itsthesky.disky5.annotations.Build;
@@ -11,6 +12,7 @@ import net.itsthesky.disky5.annotations.Property;
 import net.itsthesky.disky5.annotations.SkriptType;
 import net.itsthesky.disky5.annotations.docs.Documentation;
 import net.itsthesky.disky5.core.Conversions;
+import net.itsthesky.disky5.descriptors.RoleColorsType;
 import org.jetbrains.annotations.Nullable;
 
 @SkriptType(name = "roleaction", jda = RoleAction.class)
@@ -39,6 +41,21 @@ public final class RoleActionType {
         return guild.createRole().setName(name);
     }
 
+    @New("[a] new role builder (copying|based on|from) [the] [role] %role% in [the] [guild] %guild%")
+    @Documentation(
+        name = "New Role Builder Copy",
+        description = {"Creates a role builder filled with the name, color, permissions, hoisted and mentionable "
+            + "settings of an existing role, possibly from another guild. Change what you want, then create it with "
+            + "'the build result of', which requires 'await'.",
+            "The bot needs every permission it copies."},
+        examples = {"set {_b} to a new role builder copying {_role} in event-guild",
+            "set name of {_b} to \"Moderator (copy)\"",
+            "await set {_copy} to the build result of {_b}"},
+        since = "5.0.0-b3")
+    public static RoleAction copyRoleBuilder(Role role, Guild guild) {
+        return guild.createCopyOfRole(role);
+    }
+
     @Build
     @Documentation(
         name = "Built Role",
@@ -56,6 +73,19 @@ public final class RoleActionType {
     @Property.Setter(value = "color", shared = true)
     public static void setColor(RoleAction action, @Nullable Color value) {
         action.setColor(Conversions.awt(value));
+    }
+
+    @Property.Setter(value = "role colors", clearable = true)
+    @Documentation(
+        name = "Role Builder Colors",
+        description = {"The colors of the role being built: solid, gradient or holographic. Delete removes them.",
+            "Gradient and holographic colors need the ENHANCED_ROLE_COLORS guild feature."},
+        examples = {"set role colors of {_b} to a new gradient role color from red to blue"},
+        since = "5.0.0-b3")
+    public static void setRoleColors(RoleAction action, @Nullable RoleColors colors) {
+        if (colors != null)
+            RoleColorsType.requireSupported(action.getGuild(), colors);
+        action.setColors(colors);
     }
 
     @Property.Setter("hoisted")

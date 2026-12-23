@@ -34,18 +34,8 @@ public final class EmoteBuilder {
             if (role.getGuild().getIdLong() != guild.getIdLong())
                 throw new IllegalStateException("the role '" + role.getName() + "' is not a role of the guild '"
                     + guild.getName() + "'");
-        byte[] data = ImageSource.read(image, MAX_IMAGE_BYTES, "emote image");
-        ImageSource.Format format = ImageSource.detect(data);
-        Icon.IconType type = format == null ? null : switch (format) {
-            case PNG -> Icon.IconType.PNG;
-            case JPEG -> Icon.IconType.JPEG;
-            case GIF -> Icon.IconType.GIF;
-            case WEBP -> Icon.IconType.WEBP;
-            case LOTTIE -> null;
-        };
-        if (type == null)
-            throw new IllegalStateException("the emote image is not a PNG, JPEG, GIF or WEBP image");
-        return guild.createEmoji(name, Icon.from(data, type), roles.toArray(new Role[0]))
+        Icon icon = ImageSource.icon(image, MAX_IMAGE_BYTES, "emote image");
+        return guild.createEmoji(name, icon, roles.toArray(new Role[0]))
             .map(CustomEmoji.class::cast);
     }
 

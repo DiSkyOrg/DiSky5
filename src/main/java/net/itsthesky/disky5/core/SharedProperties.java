@@ -108,9 +108,9 @@ public final class SharedProperties {
     @Documentation(
             name = "Jump URL",
             description = {
-                "The jump-to URL of a message or a guild channel. Clicking it in the Discord client "
-                    + "jumps straight to the message/channel. Co-owned across both types, so "
-                    + "\"jump url of %message/channel%\" works on either."
+                "The jump-to URL of a message, a guild channel or a scheduled event. Clicking it in the Discord "
+                    + "client jumps straight to it. Co-owned across these types, so "
+                    + "\"jump url of %message/channel/scheduledevent%\" works on any of them."
             },
             examples = "reply with jump url of event-message",
             since = "5.0.0-a1"
@@ -124,9 +124,15 @@ public final class SharedProperties {
             description = {
                 "The avatar/icon URL of a Discord entity: a user/member's avatar, a guild's icon, a "
                     + "sticker's image, an application's icon... Co-owned across every type that has one, "
-                    + "so \"avatar url of %x%\" works on any of them. Always a string (the image URL)."
+                    + "so \"avatar url of %x%\" works on any of them. Always a string (the image URL).",
+                "Settable on a guild (its icon) and a connected bot (its avatar): give an http(s) URL or a local "
+                    + "file path (PNG, JPEG, GIF or WEBP, 10 MB at most); delete, reset or an empty text removes it. "
+                    + "Use 'await' to wait for the change and catch its errors."
             },
-            examples = "reply with avatar url of event-user",
+            examples = {
+                "reply with avatar url of event-user",
+                "await set avatar url of event-guild to \"plugins/icon.png\""
+            },
             since = "5.0.0-a1"
     )
     public static void avatarUrl() {

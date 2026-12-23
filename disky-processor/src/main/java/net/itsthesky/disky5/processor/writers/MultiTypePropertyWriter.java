@@ -90,7 +90,9 @@ public final class MultiTypePropertyWriter {
         if (changeable) {
             cls.addMethod(buildAcceptChange(group));
             if (partial(group, c -> c.setter() != null) || partial(group, c -> c.adder() != null)
-                    || partial(group, c -> c.remover() != null) || partial(group, c -> c.setter() != null && c.setterArray()))
+                    || partial(group, c -> c.remover() != null)
+                    || partial(group, c -> c.setter() != null && (c.setterArray() || c.setterClearable()))
+                    || partial(group, c -> c.setter() != null && c.setterClearable()))
                 cls.addMethod(buildWritable());
             cls.addMethod(buildChange(group));
         }
@@ -157,11 +159,14 @@ public final class MultiTypePropertyWriter {
 
     private static MethodSpec buildAcceptChange(List<MultiTypeContribution> group) {
         Set<TypeName> set = new LinkedHashSet<>(), add = new LinkedHashSet<>(), rem = new LinkedHashSet<>(),
-            del = new LinkedHashSet<>();
-        List<ClassName> setW = new ArrayList<>(), addW = new ArrayList<>(), remW = new ArrayList<>(), delW = new ArrayList<>();
+            del = new LinkedHashSet<>(), reset = new LinkedHashSet<>();
+        List<ClassName> setW = new ArrayList<>(), addW = new ArrayList<>(), remW = new ArrayList<>(), delW = new ArrayList<>(),
+            resetW = new ArrayList<>();
         for (MultiTypeContribution c : group) {
             if (c.setter() != null)  { set.add(c.setterArray() ? ArrayTypeName.of(c.setterValueType()) : c.setterValueType()); setW.add(c.jdaType()); }
             if (c.setter() != null && c.setterArray()) { del.add(ArrayTypeName.of(c.setterValueType())); delW.add(c.jdaType()); }
+            else if (c.setter() != null && c.setterClearable()) { del.add(c.setterValueType()); delW.add(c.jdaType()); }
+            if (c.setter() != null && c.setterClearable()) { reset.add(c.setterValueType()); resetW.add(c.jdaType()); }
             if (c.adder() != null)   { add.add(ArrayTypeName.of(c.adderValueType())); addW.add(c.jdaType()); }
             if (c.remover() != null) { rem.add(ArrayTypeName.of(c.removerValueType())); remW.add(c.jdaType()); }
         }
@@ -173,6 +178,7 @@ public final class MultiTypePropertyWriter {
         addAccept(ac, group, "ADD", add, addW);
         addAccept(ac, group, "REMOVE", rem, remW);
         addAccept(ac, group, "DELETE", del, delW);
+        addAccept(ac, group, "RESET", reset, resetW);
         ac.addStatement("return null");
         return ac.build();
     }
@@ -248,7 +254,10 @@ public final class MultiTypePropertyWriter {
 
             boolean openMode = false;
             if (c.setter() != null) {
-                if (c.setterArray())
+                if (c.setterClearable() && !c.setterArray())
+                    ch.beginControlFlow("if (mode == $T.SET || mode == $T.DELETE || mode == $T.RESET)",
+                        SkriptTypes.CHANGER_MODE, SkriptTypes.CHANGER_MODE, SkriptTypes.CHANGER_MODE);
+                else if (c.setterArray())
                     ch.beginControlFlow("if (mode == $T.SET || mode == $T.DELETE)",
                         SkriptTypes.CHANGER_MODE, SkriptTypes.CHANGER_MODE);
                 else

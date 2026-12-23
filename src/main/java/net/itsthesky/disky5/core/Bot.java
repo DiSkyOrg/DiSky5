@@ -18,6 +18,7 @@ import net.itsthesky.disky5.api.events.DiSkyEventBus;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.Nullable;
 
+import java.time.Duration;
 import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
@@ -53,6 +54,7 @@ public final class Bot {
 
     private volatile @Nullable ShardManager shardManager;
     private volatile int actualShardCount = -1;
+    private volatile @Nullable Long startedNanos;
     private final Set<JDA> readyShards = ConcurrentHashMap.newKeySet();
     private final AtomicInteger downShards = new AtomicInteger();
     private volatile boolean firedReady, firedShutdown;
@@ -90,6 +92,7 @@ public final class Bot {
                 ShardManager manager = builder.build();
                 this.shardManager = manager;
                 this.actualShardCount = manager.getShardsTotal();
+                this.startedNanos = System.nanoTime();
                 this.state = State.RUNNING;
                 DiSky5.getBots().register(this);
             } catch (Throwable t) {
@@ -103,6 +106,7 @@ public final class Bot {
         ShardManager manager = shardManager;
         if (manager != null)
             manager.shutdown();
+        startedNanos = null;
         DiSky5.getBots().unregister(this);
     }
 
@@ -179,6 +183,11 @@ public final class Bot {
         ShardManager manager = shardManager;
         if (state == State.RUNNING && manager != null)
             manager.setStatus(status);
+    }
+
+    public @Nullable Duration getUptime() {
+        final Long started = startedNanos;
+        return started == null ? null : Duration.ofNanos(System.nanoTime() - started);
     }
 
     public State getState() { return state; }

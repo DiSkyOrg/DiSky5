@@ -207,6 +207,11 @@ public final class ScheduledEventType {
         return event.getManager().setName(value);
     }
 
+    @Property(value = "jump url", shared = true)
+    public static String jumpUrl(ScheduledEvent event) {
+        return event.getJumpUrl();
+    }
+
     @Property(value = "guild", shared = true)
     public static Guild guild(ScheduledEvent event) {
         return event.getGuild();

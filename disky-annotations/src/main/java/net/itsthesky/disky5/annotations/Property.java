@@ -15,6 +15,8 @@ public @interface Property {
         String value();
 
         boolean shared() default false;
+
+        boolean clearable() default false;
     }
 
     @Retention(RetentionPolicy.SOURCE)

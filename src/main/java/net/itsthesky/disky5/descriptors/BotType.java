@@ -1,10 +1,12 @@
 package net.itsthesky.disky5.descriptors;
 
+import ch.njol.skript.util.Timespan;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.OnlineStatus;
 import net.dv8tion.jda.api.entities.Activity;
 import net.dv8tion.jda.api.entities.ApplicationInfo;
 import net.dv8tion.jda.api.entities.Guild;
+import net.dv8tion.jda.api.entities.SelfUser;
 import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.requests.RestAction;
 import net.dv8tion.jda.api.sharding.ShardManager;
@@ -13,10 +15,12 @@ import net.itsthesky.disky5.annotations.ConditionType;
 import net.itsthesky.disky5.annotations.Property;
 import net.itsthesky.disky5.annotations.SkriptType;
 import net.itsthesky.disky5.annotations.docs.Documentation;
+import net.itsthesky.disky5.api.emotes.ImageSource;
 import net.itsthesky.disky5.core.Bot;
 import net.itsthesky.disky5.core.DiSkyConfig;
 import org.jetbrains.annotations.Nullable;
 
+import java.time.Duration;
 import java.util.List;
 
 @SkriptType(name = "bot", jda = Bot.class)
@@ -118,6 +122,44 @@ public final class BotType {
     @Property(value = "avatar url", shared = true)
     public static @Nullable String avatarUrl(Bot bot) {
         return bot.getSelfUser() == null ? null : bot.getSelfUser().getEffectiveAvatarUrl();
+    }
+
+    @Property.Setter(value = "avatar url", shared = true, clearable = true)
+    public static void setAvatarUrl(Bot bot, @Nullable String source) {
+        final SelfUser self = connectedSelfUser(bot, "avatar");
+        ImageSource.upload(source, "bot avatar", icon -> self.getManager().setAvatar(icon));
+    }
+
+    @Property.Setter(value = "profile banner", clearable = true)
+    @Documentation(name = "Bot Profile Banner",
+            description = {"The banner on the bot's profile. Write-only: set it to an http(s) URL or a local file path "
+                    + "(PNG, JPEG, GIF or WEBP, 10 MB at most); delete or reset it to remove the banner.",
+                    "The bot must be connected. Discord heavily rate limits this. Use 'await' to wait for the change "
+                    + "and catch its errors.",
+                    "To read a banner, use the profile banner of the profile of the bot's self user."},
+            examples = {"await set profile banner of event-bot to \"plugins/banner.png\"",
+                    "delete profile banner of event-bot"},
+            since = "5.0.0-b3")
+    public static void setProfileBanner(Bot bot, @Nullable String source) {
+        final SelfUser self = connectedSelfUser(bot, "profile banner");
+        ImageSource.upload(source, "bot banner", banner -> self.getManager().setBanner(banner));
+    }
+
+    private static SelfUser connectedSelfUser(Bot bot, String what) {
+        final SelfUser self = bot.getSelfUser();
+        if (self == null)
+            throw new IllegalStateException("the bot '" + bot + "' is not connected yet; change its " + what
+                    + " after 'login', for example in 'on ready'");
+        return self;
+    }
+
+    @Property("uptime")
+    @Documentation(name = "Bot Uptime",
+            description = "How long the bot has been logged in, or none while it is not running.",
+            examples = "send \"Up for %uptime of event-bot%\"", since = "5.0.0-b3")
+    public static @Nullable Timespan uptime(Bot bot) {
+        final Duration uptime = bot.getUptime();
+        return uptime == null ? null : Timespan.fromDuration(uptime);
     }
 
     @Property.Retrieve("application info")

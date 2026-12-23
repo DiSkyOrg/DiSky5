@@ -48,44 +48,44 @@ public final class InviteType {
     @Property("invite max age")
     @Documentation(
             name = "Invite Max Age",
-            description = "The maximum age (in seconds) this invite can be used for.",
+            description = "The maximum age (in seconds) this invite can be used for. None for an invite read by its code.",
             examples = "reply with invite max age of event-invite",
             since = "5.0.0-a1"
     )
-    public static Number inviteMaxAge(Invite i) {
-        return i.getMaxAge();
+    public static @Nullable Number inviteMaxAge(Invite i) {
+        return i.isExpanded() ? i.getMaxAge() : null;
     }
 
     @Property("invite max uses")
     @Documentation(
             name = "Invite Max Uses",
-            description = "The maximum amount of times this invite can be used.",
+            description = "The maximum amount of times this invite can be used. None for an invite read by its code.",
             examples = "reply with invite max uses of event-invite",
             since = "5.0.0-a1"
     )
-    public static Number inviteMaxUses(Invite i) {
-        return i.getMaxUses();
+    public static @Nullable Number inviteMaxUses(Invite i) {
+        return i.isExpanded() ? i.getMaxUses() : null;
     }
 
     @Property("invite uses")
     @Documentation(
             name = "Invite Uses",
-            description = "The amount of times this invite has already been used.",
+            description = "The amount of times this invite has already been used. None for an invite read by its code.",
             examples = "reply with invite uses of event-invite",
             since = "5.0.0-a1"
     )
-    public static Number inviteUses(Invite i) {
-        return i.getUses();
+    public static @Nullable Number inviteUses(Invite i) {
+        return i.isExpanded() ? i.getUses() : null;
     }
 
     @Property("invite creation date")
     @Documentation(
             name = "Invite Creation Date",
-            description = "The date at which the invite was created.",
+            description = "The date at which the invite was created. None for an invite read by its code.",
             examples = "reply with invite creation date of event-invite",
             since = "5.0.0-a1"
     )
-    public static Date inviteCreationDate(Invite i) {
-        return Conversions.date(i.getTimeCreated());
+    public static @Nullable Date inviteCreationDate(Invite i) {
+        return i.isExpanded() ? Conversions.date(i.getTimeCreated()) : null;
     }
 }

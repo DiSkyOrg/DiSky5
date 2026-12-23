@@ -1,5 +1,6 @@
 package net.itsthesky.disky5.descriptors;
 
+import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.requests.RestAction;
 import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.entities.emoji.CustomEmoji;
@@ -9,6 +10,8 @@ import net.itsthesky.disky5.annotations.ConditionType;
 import net.itsthesky.disky5.annotations.Property;
 import net.itsthesky.disky5.annotations.SkriptType;
 import net.itsthesky.disky5.annotations.docs.Documentation;
+
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -35,6 +38,11 @@ public final class EmojiType {
     )
     public static List<Role> allowedRoles(CustomEmoji emote) {
         return emote instanceof RichCustomEmoji rich ? rich.getRoles() : List.of();
+    }
+
+    @Property(value = "guild", shared = true)
+    public static @Nullable Guild guild(CustomEmoji emote) {
+        return emote instanceof RichCustomEmoji rich ? rich.getGuild() : null;
     }
 
     @Property(value = "name", shared = true)

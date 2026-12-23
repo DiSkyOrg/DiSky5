@@ -22,6 +22,7 @@ import net.dv8tion.jda.api.requests.RestAction;
 import net.itsthesky.disky5.annotations.Property;
 import net.itsthesky.disky5.annotations.SkriptType;
 import net.itsthesky.disky5.annotations.docs.Documentation;
+import net.itsthesky.disky5.api.emotes.ImageSource;
 import net.itsthesky.disky5.core.VoiceConnections;
 import org.jetbrains.annotations.Nullable;
 
@@ -474,6 +475,11 @@ public final class GuildType {
     @Property(value = "avatar url", shared = true)
     public static @Nullable String avatarUrl(Guild guild) {
         return guild.getIconUrl();
+    }
+
+    @Property.Setter(value = "avatar url", shared = true, clearable = true)
+    public static void setIconUrl(Guild guild, @Nullable String source) {
+        ImageSource.upload(source, "guild icon", icon -> guild.getManager().setIcon(icon));
     }
 
     @Property("self muted")

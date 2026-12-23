@@ -5,7 +5,9 @@ import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.entities.RoleColors;
+import net.dv8tion.jda.api.requests.RestAction;
 import net.dv8tion.jda.api.requests.restaction.AuditableRestAction;
+import net.itsthesky.disky5.actions.RoleActions;
 import net.itsthesky.disky5.annotations.Condition;
 import net.itsthesky.disky5.annotations.ConditionType;
 import net.itsthesky.disky5.annotations.Property;
@@ -60,6 +62,40 @@ public final class RoleType {
         return role.getPosition();
     }
 
+    @Property.Setter("role position")
+    @Documentation(
+            name = "Set Role Position",
+            description = {
+                "Moves a role to a position of the hierarchy: 0 is the lowest role above @everyone, "
+                    + "higher values are higher roles. The other roles shift to make room.",
+                "The value is limited to the highest position the bot can reorder. The role and every role it "
+                    + "crosses must be below the bot's highest role, and the bot needs 'manage roles'.",
+                "Without 'await' the change is sent in the background. The cache may take a moment to show it."
+            },
+            examples = {"await set role position of {_role} to 3"},
+            since = "5.0.0-b3"
+    )
+    public static RestAction<Void> setPosition(Role role, Number position) {
+        return RoleActions.moveTo(role, position.intValue());
+    }
+
+    @Property.Retrieve("role member count")
+    @Documentation(
+            name = "Role Member Count",
+            description = {
+                "How many members have the role, asked to Discord, so it does not depend on the member cache. "
+                    + "Requires 'await'.",
+                "Each role read costs one request. For the everyone role this is the guild's member count."
+            },
+            examples = {"await set {_count} to role member count of {_role}"},
+            since = "5.0.0-b3"
+    )
+    public static RestAction<Integer> roleMemberCount(Role role) {
+        final Guild guild = role.getGuild();
+        return guild.retrieveRoleMemberCounts()
+                .map(counts -> role.isPublicRole() ? guild.getMemberCount() : counts.get(role));
+    }
+
     @Property("role colors")
     @Documentation(
             name = "Role Colors",
@@ -69,6 +105,28 @@ public final class RoleType {
     )
     public static RoleColors roleColors(Role role) {
         return role.getColors();
+    }
+
+    @Property.Setter(value = "role colors", clearable = true)
+    @Documentation(
+            name = "Set Role Colors",
+            description = {
+                "Changes the colors of a role: a solid color, a gradient or the holographic style "
+                    + "(see the 'new ... role color' expressions). Delete or reset removes the color.",
+                "Gradient and holographic colors need the ENHANCED_ROLE_COLORS guild feature. "
+                    + "Use 'await' to wait for Discord and catch its errors."
+            },
+            examples = {
+                "await set role colors of {_role} to a new gradient role color from red to blue",
+                "set role colors of {_role} to a new holographic role color",
+                "delete role colors of {_role}"
+            },
+            since = "5.0.0-b3"
+    )
+    public static AuditableRestAction<Void> setRoleColors(Role role, @Nullable RoleColors colors) {
+        final RoleColors value = colors == null ? RoleColors.DEFAULT : colors;
+        RoleColorsType.requireSupported(role.getGuild(), value);
+        return role.getManager().setColors(value);
     }
 
     @Property("discord permissions")

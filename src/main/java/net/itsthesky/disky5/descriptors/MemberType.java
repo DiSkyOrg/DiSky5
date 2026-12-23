@@ -224,6 +224,54 @@ public final class MemberType {
         return state != null && state.isDeafened();
     }
 
+    @Condition(property = "self muted", type = ConditionType.BE)
+    @Documentation(
+            name = "Member is Self Muted",
+            description = "Whether the member muted themselves in a voice channel.",
+            examples = "if event-member is self muted:",
+            since = "5.0.0-b3"
+    )
+    public static boolean selfMuted(Member m) {
+        GuildVoiceState state = m.getVoiceState();
+        return state != null && state.isSelfMuted();
+    }
+
+    @Condition(property = "(guild|server) muted", type = ConditionType.BE)
+    @Documentation(
+            name = "Member is Guild Muted",
+            description = "Whether the member was muted by the guild (a moderator) in a voice channel.",
+            examples = "if event-member is guild muted:",
+            since = "5.0.0-b3"
+    )
+    public static boolean guildMuted(Member m) {
+        GuildVoiceState state = m.getVoiceState();
+        return state != null && state.isGuildMuted();
+    }
+
+    @Condition(property = "self deafened", type = ConditionType.BE)
+    @Documentation(
+            name = "Member is Self Deafened",
+            description = "Whether the member deafened themselves in a voice channel.",
+            examples = "if event-member is self deafened:",
+            since = "5.0.0-b3"
+    )
+    public static boolean selfDeafened(Member m) {
+        GuildVoiceState state = m.getVoiceState();
+        return state != null && state.isSelfDeafened();
+    }
+
+    @Condition(property = "(guild|server) deafened", type = ConditionType.BE)
+    @Documentation(
+            name = "Member is Guild Deafened",
+            description = "Whether the member was deafened by the guild (a moderator) in a voice channel.",
+            examples = "if event-member is guild deafened:",
+            since = "5.0.0-b3"
+    )
+    public static boolean guildDeafened(Member m) {
+        GuildVoiceState state = m.getVoiceState();
+        return state != null && state.isGuildDeafened();
+    }
+
     @Condition(property = "timed out", type = ConditionType.BE)
     @Documentation(
             name = "Member is Timed Out",

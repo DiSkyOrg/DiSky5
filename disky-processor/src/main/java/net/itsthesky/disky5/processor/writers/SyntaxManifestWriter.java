@@ -88,7 +88,8 @@ public final class SyntaxManifestWriter {
             reg.addStatement("$L", syntaxBlock(
                 c.codeName(), slug(c.codeName(), c.sharedName()), "PROPERTY", c.sharedName(),
                 propertyPatterns(c.sharedName(), c.codeName()), type, false,
-                c.settable() ? List.of("SET") : List.of(),
+                !c.settable() ? List.of()
+                    : c.setterClearable() ? List.of("SET", "DELETE", "RESET") : List.of("SET"),
                 false, false, false, true, c.method() == null, since, description, examples,
                 TypePropertyWriter.elementFor(c.sharedName())).build());
         }

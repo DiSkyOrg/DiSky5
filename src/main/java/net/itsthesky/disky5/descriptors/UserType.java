@@ -122,6 +122,19 @@ public final class UserType {
         return user.getEffectiveAvatarUrl();
     }
 
+    @Condition(property = "(showing|displaying) [(their|its)] [primary guild] [server] tag", type = ConditionType.BE)
+    @Documentation(
+            name = "User is Showing Server Tag",
+            description = "Whether the user displays the server tag of their primary guild. False when they have "
+                    + "no primary guild or hide the tag.",
+            examples = "if event-user is showing their server tag:",
+            since = "5.0.0-b3"
+    )
+    public static boolean showingServerTag(User u) {
+        final User.PrimaryGuild guild = u.getPrimaryGuild();
+        return guild != null && guild.isIdentityEnabled();
+    }
+
     @Condition(property = "[a] discord bot", type = ConditionType.BE)
     @Documentation(
             name = "User is a Bot",

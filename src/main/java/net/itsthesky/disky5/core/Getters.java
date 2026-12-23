@@ -7,6 +7,8 @@ import net.dv8tion.jda.api.entities.channel.concrete.*;
 import net.dv8tion.jda.api.entities.channel.middleman.AudioChannel;
 import net.dv8tion.jda.api.entities.channel.middleman.GuildChannel;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
+import net.dv8tion.jda.api.entities.sticker.GuildSticker;
+import net.dv8tion.jda.api.entities.sticker.StickerSnowflake;
 import net.dv8tion.jda.api.requests.RestAction;
 import net.dv8tion.jda.api.sharding.ShardManager;
 import net.itsthesky.disky5.annotations.Getter;
@@ -144,6 +146,42 @@ public final class Getters {
         examples = "await set {_rule} to automod rule with id \"123\" in event-guild", since = "5.0.0-a1")
     public static RestAction<AutoModRule> automodRule(Guild guild, String id) {
         return guild.retrieveAutoModRuleById(id);
+    }
+
+    @Getter.Retrieve("invite")
+    @Documentation(name = "Invite With Code", description = {"The invite with the given code, asked to Discord "
+        + "(requires await). The id is the code; a full invite link works too.",
+        "Its uses, max uses, max age and creation date are unknown (none): Discord only gives them in the invites "
+            + "of a guild or channel."},
+        examples = "await set {_invite} to invite with id \"discord-developers\"", since = "5.0.0-b3")
+    public static RestAction<Invite> invite(ShardManager bot, String id) {
+        return Invite.resolve(bot.getShards().get(0), inviteCode(id));
+    }
+
+    static String inviteCode(String input) {
+        String code = input.trim();
+        int query = code.indexOf('?');
+        if (query >= 0)
+            code = code.substring(0, query);
+        while (code.endsWith("/"))
+            code = code.substring(0, code.length() - 1);
+        code = code.substring(code.lastIndexOf('/') + 1);
+        if (code.isEmpty())
+            throw new IllegalArgumentException("'" + input + "' is not an invite code or link");
+        return code;
+    }
+
+    @Getter("guild sticker")
+    @Documentation(name = "Guild Sticker With Id", description = "The sticker of a guild with the given id; cache, "
+        + "or online with await.",
+        examples = "await set {_sticker} to guild sticker with id \"123\" in event-guild", since = "5.0.0-b3")
+    public static @Nullable GuildSticker guildSticker(Guild guild, String id) {
+        return guild.getStickerById(id);
+    }
+
+    @Getter.Retrieve("guild sticker")
+    public static RestAction<GuildSticker> retrieveGuildSticker(Guild guild, String id) {
+        return guild.retrieveSticker(StickerSnowflake.fromId(id));
     }
 
     @Getter.Retrieve("message")

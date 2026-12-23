@@ -1,0 +1,309 @@
+# DiSky 5.0.0-b3, guild area: guilds, roles, bot, members, users, emotes, invites, voice status.
+#
+# Type "!b3-guild" in a text channel of the test guild. Every step logs a "[guild]" line with the values
+# read back; look for "FAIL". Everything created is destroyed, and the guild icon, the bot avatar and
+# the bot banner are only changed when none is set (they are removed again afterwards).
+#
+# The last step posts a button: click it to check the interaction locales.
+#
+# Needs: Manage Roles, Manage Channels, Manage Server, Create/Manage Expressions, Create/Manage Events,
+# Create Invite, one free static emote slot and one free sticker slot.
+
+on message receive seen by "test-bot":
+	if discord content of event-message is "!b3-guild":
+		set {_guild} to event-guild
+
+		# ------------------------------------------------------------ setup
+		try:
+			set {_rb} to a new role builder named "disky-b3-guild" in {_guild}
+			set discord color of {_rb} to red
+			await set {_role} to the build result of {_rb}
+			set {_vb} to a new voice channel builder named "disky-b3-guild" in {_guild}
+			await set {_voice} to the build result of {_vb}
+			set {_tb} to a new text channel builder named "disky-b3-guild" in {_guild}
+			await set {_text} to the build result of {_tb}
+			send "[guild] PASS setup: role %discord id of {_role}%, voice %discord id of {_voice}%, text %discord id of {_text}%" to console
+		catch {_e::*}:
+			send "[guild] FAIL setup: %{_e::*}%" to console
+			if {_role} is set:
+				destroy {_role}
+			if {_voice} is set:
+				destroy {_voice}
+			if {_text} is set:
+				destroy {_text}
+			stop
+
+		# ------------------------------------------------------------ voice status
+		try:
+			await set voice status of {_voice} to "Testing b3"
+			wait 2 seconds
+			send "[guild] PASS voice status set: '%voice status of {_voice}%' (expect Testing b3)" to console
+			await delete voice status of {_voice}
+			wait 2 seconds
+			send "[guild] PASS voice status delete: '%voice status of {_voice}%' (expect empty)" to console
+		catch {_e::*}:
+			send "[guild] FAIL voice status: %{_e::*}%" to console
+		delete {_e::*}
+		try:
+			set {_long} to "a"
+			loop 9 times:
+				set {_long} to "%{_long}%%{_long}%"
+			await set voice status of {_voice} to {_long}
+		catch {_e::*}:
+			send "[guild] PASS voice status too long refused: %{_e::*}%" to console
+		if {_e::*} is not set:
+			send "[guild] FAIL a 512 character voice status was accepted" to console
+
+		# ------------------------------------------------------------ role colors
+		try:
+			await set role colors of {_role} to a new solid role color blue
+			wait 2 seconds
+			set {_colors} to role colors of {_role}
+			if {_colors} is a solid role color:
+				send "[guild] PASS solid role color: primary %primary color of {_colors}%" to console
+			else:
+				send "[guild] FAIL solid role color: primary %primary color of {_colors}% secondary %secondary color of {_colors}%" to console
+		catch {_e::*}:
+			send "[guild] FAIL solid role color: %{_e::*}%" to console
+		try:
+			await set role colors of {_role} to a new gradient role color from red to blue
+			wait 2 seconds
+			set {_colors} to role colors of {_role}
+			if {_colors} is gradient:
+				send "[guild] PASS gradient: %primary color of {_colors}% to %secondary color of {_colors}%" to console
+			else:
+				send "[guild] FAIL gradient: primary %primary color of {_colors}% secondary %secondary color of {_colors}%" to console
+		catch {_e::*}:
+			send "[guild] INFO gradient refused (expected only without ENHANCED_ROLE_COLORS): %{_e::*}%" to console
+		try:
+			await set role colors of {_role} to a new holographic role color
+			wait 2 seconds
+			set {_colors} to role colors of {_role}
+			if {_colors} is holographic:
+				send "[guild] PASS holographic: %primary color of {_colors}% %secondary color of {_colors}% %tertiary color of {_colors}%" to console
+			else:
+				send "[guild] FAIL holographic: %primary color of {_colors}% %secondary color of {_colors}% %tertiary color of {_colors}%" to console
+		catch {_e::*}:
+			send "[guild] INFO holographic refused (expected only without ENHANCED_ROLE_COLORS): %{_e::*}%" to console
+		try:
+			await delete role colors of {_role}
+			wait 2 seconds
+			send "[guild] PASS role colors delete: primary '%primary color of (role colors of {_role})%' (expect none)" to console
+		catch {_e::*}:
+			send "[guild] FAIL role colors delete: %{_e::*}%" to console
+
+		# ------------------------------------------------------------ role builders
+		try:
+			await set discord color of {_role} to yellow
+			wait 2 seconds
+			set {_cb} to a new role builder copying {_role} in {_guild}
+			set name of {_cb} to "disky-b3-guild-copy"
+			await set {_copy} to the build result of {_cb}
+			wait 2 seconds
+			send "[guild] PASS role copy: %name of {_copy}% color %primary color of (role colors of {_copy})% (source %primary color of (role colors of {_role})%) permissions %size of discord permissions of {_copy}% (source %size of discord permissions of {_role}%)" to console
+			set {_cb2} to a new role builder named "disky-b3-guild-green" in {_guild}
+			set role colors of {_cb2} to a new solid role color green
+			await set {_green} to the build result of {_cb2}
+			wait 2 seconds
+			send "[guild] PASS role builder colors: %primary color of (role colors of {_green})% (expect green)" to console
+		catch {_e::*}:
+			send "[guild] FAIL role builders: %{_e::*}%" to console
+
+		# ------------------------------------------------------------ role position
+		try:
+			if {_copy} is set:
+				await set role position of {_role} to 1
+				wait 2 seconds
+				send "[guild] PASS role position 1: role %role position of {_role}%, copy %role position of {_copy}%" to console
+				await set role position of {_role} to 0
+				wait 2 seconds
+				send "[guild] PASS role position 0: role %role position of {_role}%, copy %role position of {_copy}%" to console
+				await set role position of {_role} to 100000
+				wait 2 seconds
+				send "[guild] PASS role position clamped: %role position of {_role}% (expect just below the bot's role)" to console
+		catch {_e::*}:
+			send "[guild] FAIL role position: %{_e::*}%" to console
+		delete {_e::*}
+		try:
+			await set role position of (everyone role of {_guild}) to 1
+		catch {_e::*}:
+			send "[guild] PASS everyone role refused: %{_e::*}%" to console
+		if {_e::*} is not set:
+			send "[guild] FAIL the everyone role was moved without an error" to console
+
+		# ------------------------------------------------------------ role member count
+		try:
+			await set {_me} to member of (self user of event-bot) in {_guild}
+			await set {_before} to role member count of {_role}
+			await add {_role} to roles of {_me}
+			wait 3 seconds
+			await set {_after} to role member count of {_role}
+			await set {_all} to role member count of (everyone role of {_guild})
+			send "[guild] PASS role member count: %{_before}% then %{_after}% (expect 0 then 1), everyone %{_all}% (guild %member count of {_guild}%)" to console
+			await remove {_role} from roles of {_me}
+		catch {_e::*}:
+			send "[guild] FAIL role member count: %{_e::*}%" to console
+
+		# ------------------------------------------------------------ member and user conditions
+		try:
+			set {_self_muted} to false
+			set {_guild_muted} to false
+			set {_self_deafened} to false
+			set {_guild_deafened} to false
+			set {_tag} to false
+			if event-member is self muted:
+				set {_self_muted} to true
+			if event-member is guild muted:
+				set {_guild_muted} to true
+			if event-member is self deafened:
+				set {_self_deafened} to true
+			if event-member is server deafened:
+				set {_guild_deafened} to true
+			if event-user is showing their server tag:
+				set {_tag} to true
+			send "[guild] PASS conditions of %event-member%: self muted %{_self_muted}%, guild muted %{_guild_muted}%, self deafened %{_self_deafened}%, guild deafened %{_guild_deafened}%, server tag %{_tag}% (%primary guild tag of event-user%)" to console
+		catch {_e::*}:
+			send "[guild] FAIL conditions: %{_e::*}%" to console
+
+		# ------------------------------------------------------------ emoji conditions and guild of emote
+		try:
+			set {_uni} to emoji "joy"
+			if {_uni} is a unicode emoji:
+				send "[guild] PASS %{_uni}% is unicode" to console
+			else:
+				send "[guild] FAIL %{_uni}% is not unicode" to console
+			if {_uni} is a custom emoji:
+				send "[guild] FAIL %{_uni}% is custom" to console
+			set {_eb} to a new emote builder named "disky_b3" with image "https://cdn.discordapp.com/embed/avatars/2.png" in {_guild}
+			await set {_emote} to the built emote from {_eb}
+			if {_emote} is a custom emote:
+				send "[guild] PASS %{_emote}% is custom" to console
+			else:
+				send "[guild] FAIL %{_emote}% is not custom" to console
+			send "[guild] PASS guild of emote: %guild of {_emote}% (expect %{_guild}%)" to console
+		catch {_e::*}:
+			send "[guild] FAIL emoji conditions / guild of emote: %{_e::*}%" to console
+
+		# ------------------------------------------------------------ guild sticker by id
+		try:
+			set {_sb} to a new sticker builder named "DiSky b3" with image "https://placehold.co/320x320/png" in {_guild}
+			add "robot" to sticker tags of {_sb}
+			await set {_sticker} to the built guildsticker from {_sb}
+			set {_id} to discord id of {_sticker}
+			set {_cached} to guild sticker with id {_id} in {_guild}
+			await set {_online} to guild sticker with id {_id} in {_guild}
+			send "[guild] PASS sticker by id: cache '%name of {_cached}%', online '%name of {_online}%'" to console
+		catch {_e::*}:
+			send "[guild] FAIL sticker by id: %{_e::*}%" to console
+
+		# ------------------------------------------------------------ invite by code
+		try:
+			set {_ib} to a new invite builder in {_text}
+			await set {_invite} to the build result of {_ib}
+			set {_code} to invite code of {_invite}
+			await set {_read} to invite with id {_code}
+			send "[guild] PASS invite by code: %invite code of {_read}% (expect %{_code}%), uses '%invite uses of {_read}%' (expect none)" to console
+			await set {_read2} to invite with id (invite url of {_invite})
+			send "[guild] PASS invite by link: %invite code of {_read2}%" to console
+		catch {_e::*}:
+			send "[guild] FAIL invite by code: %{_e::*}%" to console
+
+		# ------------------------------------------------------------ scheduled event jump url
+		try:
+			set {_evb} to a new scheduled event builder named "disky-b3" at "nowhere" starting at (now + 1 hour) and ending at (now + 2 hours) in {_guild}
+			await set {_event} to the build result of {_evb}
+			send "[guild] PASS scheduled event jump url: %jump url of {_event}%" to console
+		catch {_e::*}:
+			send "[guild] FAIL scheduled event jump url: %{_e::*}%" to console
+
+		# ------------------------------------------------------------ uptime
+		send "[guild] PASS uptime: %uptime of event-bot%" to console
+
+		# ------------------------------------------------------------ guild icon
+		try:
+			if avatar url of {_guild} is set:
+				send "[guild] SKIP guild icon: the guild already has one" to console
+			else:
+				await set avatar url of {_guild} to "https://cdn.discordapp.com/embed/avatars/1.png"
+				wait 3 seconds
+				send "[guild] PASS guild icon set: %avatar url of {_guild}%" to console
+				await delete avatar url of {_guild}
+				wait 3 seconds
+				send "[guild] PASS guild icon delete: '%avatar url of {_guild}%' (expect none)" to console
+		catch {_e::*}:
+			send "[guild] FAIL guild icon: %{_e::*}%" to console
+		delete {_e::*}
+		try:
+			await set avatar url of {_guild} to "plugins/DiSky/does-not-exist.png"
+		catch {_e::*}:
+			send "[guild] PASS missing image refused: %{_e::*}%" to console
+		if {_e::*} is not set:
+			send "[guild] FAIL a missing image was accepted" to console
+
+		# ------------------------------------------------------------ bot avatar and banner
+		try:
+			set {_avatar} to avatar url of event-bot
+			if {_avatar} contains "/embed/avatars/":
+				await set avatar url of event-bot to "https://cdn.discordapp.com/embed/avatars/3.png"
+				wait 3 seconds
+				send "[guild] PASS bot avatar set: %avatar url of event-bot%" to console
+				await delete avatar url of event-bot
+				wait 3 seconds
+				send "[guild] PASS bot avatar delete: %avatar url of event-bot% (expect a default avatar)" to console
+			else:
+				send "[guild] SKIP bot avatar: the bot already has one" to console
+		catch {_e::*}:
+			send "[guild] FAIL bot avatar: %{_e::*}%" to console
+		try:
+			await set {_profile} to profile of (self user of event-bot)
+			if profile banner of {_profile} is set:
+				send "[guild] SKIP bot banner: the bot already has one" to console
+			else:
+				await set profile banner of event-bot to "https://placehold.co/600x240/png"
+				wait 3 seconds
+				await set {_profile} to profile of (self user of event-bot)
+				send "[guild] PASS bot banner set: %profile banner of {_profile}%" to console
+				await delete profile banner of event-bot
+				wait 3 seconds
+				await set {_profile} to profile of (self user of event-bot)
+				send "[guild] PASS bot banner delete: '%profile banner of {_profile}%' (expect none)" to console
+		catch {_e::*}:
+			send "[guild] FAIL bot banner: %{_e::*}%" to console
+
+		# ------------------------------------------------------------ cleanup
+		try:
+			if {_event} is set:
+				destroy {_event}
+			if {_sticker} is set:
+				destroy {_sticker}
+			if {_emote} is set:
+				destroy {_emote}
+			if {_green} is set:
+				destroy {_green}
+			if {_copy} is set:
+				destroy {_copy}
+			if {_role} is set:
+				destroy {_role}
+			if {_voice} is set:
+				destroy {_voice}
+			if {_text} is set:
+				destroy {_text}
+			send "[guild] PASS cleanup" to console
+		catch {_e::*}:
+			send "[guild] FAIL cleanup: %{_e::*}%" to console
+
+		# ------------------------------------------------------------ interaction locales (click the button)
+		try:
+			set {_button} to a new primary button with id "b3-guild-locale" named "DiSky b3: check locales"
+			post {_button} to event-channel
+		catch {_e::*}:
+			send "[guild] FAIL locale button: %{_e::*}%" to console
+
+on button click seen by "test-bot":
+	if clicked id is "b3-guild-locale":
+		try:
+			send "[guild] PASS locales: user '%user locale%', guild '%guild locale%'" to console
+			reply with hidden "user locale %user locale%, guild locale %guild locale%"
+			destroy event-message
+		catch {_e::*}:
+			send "[guild] FAIL locales: %{_e::*}%" to console

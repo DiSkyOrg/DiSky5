@@ -32,6 +32,7 @@ import net.itsthesky.disky5.elements.effects.EffShutdownBot;
 import net.itsthesky.disky5.elements.expressions.ExprBots;
 import net.itsthesky.disky5.elements.expressions.ExprLastError;
 import net.itsthesky.disky5.elements.expressions.ExprModalValue;
+import net.itsthesky.disky5.elements.expressions.ExprInteractionLocale;
 import net.itsthesky.disky5.elements.expressions.ExprActivity;
 import net.itsthesky.disky5.elements.expressions.ExprNewBot;
 import net.itsthesky.disky5.elements.expressions.ExprEmbedTemplateNames;
@@ -153,6 +154,7 @@ public final class DiSky5 extends JavaPlugin {
                 EffEditInteractionComponents.register();
                 EffReplaceComponent.register();
                 ExprModalValue.register();
+                ExprInteractionLocale.register();
 
                 StructDiscordCommand.register();
                 ExprCommandArgument.register();

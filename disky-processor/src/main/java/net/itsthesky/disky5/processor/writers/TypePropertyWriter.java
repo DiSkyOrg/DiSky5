@@ -252,7 +252,7 @@ public final class TypePropertyWriter {
             .addAnnotation(Override.class).addModifiers(Modifier.PUBLIC)
             .returns(Class[].class)
             .addParameter(SkriptTypes.CHANGER_MODE, "mode")
-            .addStatement("if (mode == $T.SET) return new Class[]{ $T.class }", SkriptTypes.CHANGER_MODE, valueClass)
+            .addStatement("if ($L) return new Class[]{ $T.class }", writeModes(c), valueClass)
             .addStatement("return null")
             .build();
 
@@ -261,7 +261,7 @@ public final class TypePropertyWriter {
             .addParameter(param, "propertyHolder")
             .addParameter(ArrayTypeName.of(Object.class), "delta")
             .addParameter(SkriptTypes.CHANGER_MODE, "mode")
-            .beginControlFlow("if (mode != $T.SET)", SkriptTypes.CHANGER_MODE)
+            .beginControlFlow("if (!($L))", writeModes(c))
             .addStatement("return")
             .endControlFlow()
             .beginControlFlow("try");
@@ -289,6 +289,14 @@ public final class TypePropertyWriter {
             .addMethod(change.build())
             .build();
 
+    }
+
+    private static CodeBlock writeModes(SharedContribution c) {
+        CodeBlock set = CodeBlock.of("mode == $T.SET", SkriptTypes.CHANGER_MODE);
+        return c.setterClearable()
+            ? CodeBlock.of("$L || mode == $T.DELETE || mode == $T.RESET",
+                set, SkriptTypes.CHANGER_MODE, SkriptTypes.CHANGER_MODE)
+            : set;
     }
 
     private static TypeSpec buildReadOnlyHandler(SharedContribution c, ClassName returnClass,
