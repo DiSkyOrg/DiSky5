@@ -58,6 +58,24 @@ class PatternsTest {
     }
 
     @Test
+    void aUnionPropertyAcceptsSeveralEntities() {
+        Compilation compilation = compile(
+            descriptor("RoleType",
+                "@SkriptType(name = \"role\", jda = Role.class)",
+                "public final class RoleType {",
+                "  @Property(\"label\") public static String label(Role r) { return r.getName(); }",
+                "}"),
+            descriptor("GuildType",
+                "@SkriptType(name = \"guild\", jda = Guild.class)",
+                "public final class GuildType {",
+                "  @Property(\"label\") public static String label(Guild g) { return g.getName(); }",
+                "}"));
+
+        assertThat(compilation).generatedSourceFile("net.itsthesky.disky5.generated.PropMultiLabel")
+            .contentsAsUtf8String().contains("[the] [discord] label of %guilds/roles%");
+    }
+
+    @Test
     void aDirectAdderBecomesTheChangerOfItsType() {
         Compilation compilation = compile(descriptor("RoleType",
             "@SkriptType(name = \"role\", jda = Role.class)",

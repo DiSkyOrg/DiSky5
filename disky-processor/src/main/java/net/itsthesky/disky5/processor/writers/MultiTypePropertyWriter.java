@@ -46,7 +46,7 @@ public final class MultiTypePropertyWriter {
 
         List<String> codeNames = new ArrayList<>();
         for (MultiTypeContribution c : group) codeNames.add(c.codeName());
-        String slot = "%" + String.join("/", codeNames) + "%";
+        String slot = "%" + String.join("s/", codeNames) + "s%";
 
         ParameterizedTypeName exprWild = ParameterizedTypeName.get(
             SkriptTypes.EXPRESSION, WildcardTypeName.subtypeOf(Object.class));
