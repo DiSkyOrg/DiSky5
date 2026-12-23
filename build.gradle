@@ -15,15 +15,12 @@ repositories {
 
 dependencies {
     compileOnly 'io.papermc.paper:paper-api:1.21.1-R0.1-SNAPSHOT'
-    // Skript 2.16.1, built from the local fork (SkriptSky, branch feat/new-type-properties): it
-    // carries the approved-but-unmerged PR that makes `color` a native type property
-    // (Property.COLOR + PropExprColor, replacing the legacy ExprColorOf). That is what lets DiSky
-    // co-own `color of %role%` instead of losing to a competing core expression. Swap back to the
-    // published artifact once the PR ships.
-    compileOnly files('libs/Skript-2.16.1-typeproperties.jar')
+    compileOnly 'com.github.SkriptLang:Skript:2.17.2'
     compileOnly 'org.jetbrains:annotations:26.1.0'
 
-    implementation 'net.dv8tion:JDA:6.7.0'
+    // JDA 6.8.0 plus the open PRs #3165, #3174, #3181 and #3183 (overflow menus, collapsibles, thumbnail
+    // sizes, color pickers), built by their author. Go back to net.dv8tion:JDA once they are released.
+    implementation 'io.github.freya022:JDA:44576a6214'
     implementation "dev.faststats.metrics:bukkit:0.26.1"
 
     compileOnly project(':disky-annotations')
@@ -33,7 +30,7 @@ dependencies {
     // Paper and Skript are testImplementation (not testCompileOnly) because some runtime classes are
     // Bukkit-typed and are exercised for real: DiSkyRuntimeHandler keys its try/catch buffer by Event.
     testImplementation 'io.papermc.paper:paper-api:1.21.1-R0.1-SNAPSHOT'
-    testImplementation files('libs/Skript-2.16.1-typeproperties.jar')
+    testImplementation 'com.github.SkriptLang:Skript:2.17.2'
     testCompileOnly 'org.jetbrains:annotations:26.1.0'
 
     testImplementation platform('org.junit:junit-bom:5.11.4')

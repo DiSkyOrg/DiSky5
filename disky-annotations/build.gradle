@@ -11,7 +11,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'net.dv8tion:JDA:6.7.0'
+    compileOnly 'net.dv8tion:JDA:6.8.0'
 }
 
 java {

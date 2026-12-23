@@ -23,7 +23,7 @@ repositories {
 dependencies {
     implementation project(':disky-annotations')
     implementation 'com.squareup:javapoet:1.13.0'
-    compileOnly 'net.dv8tion:JDA:6.7.0'
+    compileOnly 'net.dv8tion:JDA:6.8.0'
     compileOnly 'com.google.auto.service:auto-service-annotations:1.1.1'
     annotationProcessor 'com.google.auto.service:auto-service:1.1.1'
 
@@ -37,7 +37,7 @@ dependencies {
     // tests.
     testImplementation project(':')
     testImplementation 'io.papermc.paper:paper-api:1.21.1-R0.1-SNAPSHOT'
-    testImplementation 'net.dv8tion:JDA:6.7.0'
+    testImplementation 'net.dv8tion:JDA:6.8.0'
     testImplementation rootProject.files('libs/Skript-2.16.1-typeproperties.jar')
     testImplementation 'org.jetbrains:annotations:26.1.0'
 
