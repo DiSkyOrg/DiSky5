@@ -6,6 +6,7 @@ import net.itsthesky.disky5.annotations.Property;
 import net.itsthesky.disky5.annotations.docs.Documentation;
 import net.itsthesky.disky5.processor.DescriptorContext;
 import net.itsthesky.disky5.processor.DiSkyProcessor;
+import net.itsthesky.disky5.processor.writers.GeneratedElementsWriter;
 import net.itsthesky.disky5.processor.util.DocsUtils;
 import net.itsthesky.disky5.processor.util.NameUtils;
 import net.itsthesky.disky5.processor.util.Patterns;
@@ -569,10 +570,13 @@ public final class PropertyHandler implements DescriptorHandler {
         String since = Versions.first(d == null ? null : d.since());
 
         boolean writeOnly = model.getter() == null && model.retrieve() == null;
+        String element = ctx.multiTypeNames.contains(model.name())
+            ? GeneratedElementsWriter.PACKAGE + ".PropMulti" + NameUtils.toClassName(model.name())
+            : ctx.generatedPkg + ".Prop" + NameUtils.entityName(ctx.descriptorFqn) + NameUtils.toClassName(model.name());
         ctx.syntaxRecords.add(new DiSkyProcessor.SyntaxRecord(
             ctx.codeName, model.name(), "PROPERTY", returnTypeFqn, returnList,
             changeModes, awaitable, restBacked, retrieveOnly, false, writeOnly,
-            docName, description, examples, since, List.of()));
+            docName, description, examples, since, List.of(), element));
     }
 
     private static void write(DescriptorContext ctx, TypeSpec.Builder cls, String className, String tag) throws IOException {

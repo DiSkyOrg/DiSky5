@@ -183,6 +183,6 @@ public final class EffectWriter {
         syntaxRecords.add(new SyntaxRecord(
             spec.subjectEntity(), spec.humanName(), "EFFECT", null, false,
             List.of(), false, spec.rest(), false, false, false,
-            docName, description, examples, since, patterns(spec)));
+            docName, description, examples, since, patterns(spec), PKG + "." + spec.className()));
     }
 }

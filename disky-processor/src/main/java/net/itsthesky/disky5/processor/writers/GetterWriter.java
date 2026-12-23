@@ -53,7 +53,8 @@ public final class GetterWriter {
         syntaxRecords.add(new SyntaxRecord(
             entityId, spec.name + " with id", "GETTER", spec.returnType, false,
             List.of(), spec.retrieveMethod != null, false, spec.cacheMethod == null, false, false,
-            docName, description, examples, since, List.of(pattern)));
+            docName, description, examples, since, List.of(pattern),
+            PKG + ".GetterExpr_" + NameUtils.toClassName(spec.name)));
     }
 
     private static void writeGetterClass(ProcessingEnvironment env, GetterSpec spec, String className)

@@ -1,0 +1,39 @@
+# DiSky configuration.
+# A missing key uses its default, and DiSky never rewrites this file.
+# Run "/disky reload" after editing it. Keys under "syntax" also need a server restart.
+
+errors:
+  # Discord error codes that are never printed in the console, for example [50006] to hide
+  # "Cannot send an empty message". The error is still caught by 'try' and still fires
+  # 'on disky exception'.
+  # Codes: https://discord.com/developers/docs/topics/opcodes-and-status-codes#json
+  ignored-codes: []
+  # Print the Java stack trace under each error.
+  stacktrace: true
+
+syntax:
+  # DiSky syntaxes that must not be registered, to solve a conflict with another addon or to forbid
+  # something. Use the references of the Atlas website (atlas.disky.me):
+  #   member#kick                 a syntax of an entity
+  #   core#effect-login-bot       a core syntax
+  #   events#button-click         an event
+  #   "*#label"                   a property shared by several entities, for all of them
+  # Quote the references starting with '*'. Properties Skript itself owns (name, title...) cannot be
+  # disabled.
+  # Example:
+  #   disabled:
+  #     - member#ban
+  #     - events#message-receive
+  disabled: []
+  # Print at startup the DiSky syntaxes that another syntax may shadow.
+  collision-warnings: true
+  # When false, 'token of %bot%' reads as nothing. The token can still be set.
+  readable-token: true
+
+bots:
+  # How many seconds the server waits, when it stops, for the bots to finish their pending requests.
+  # 0 = do not wait. Maximum 300.
+  shutdown-timeout: 5
+
+# Extra diagnostic messages in the console.
+debug: false

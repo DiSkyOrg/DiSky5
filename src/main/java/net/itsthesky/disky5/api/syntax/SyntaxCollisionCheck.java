@@ -27,13 +27,13 @@ public final class SyntaxCollisionCheck {
     public static void run() {
         // A diagnostic: whatever another addon registered, it must never stop DiSky from enabling.
         try {
-            check();
+            print(shadowed());
         } catch (Throwable t) {
             Bukkit.getLogger().warning("[DiSky] Skipped the syntax collision check: " + t);
         }
     }
 
-    private static void check() {
+    public static List<String> shadowed() {
         List<Entry> registry = new ArrayList<>();
         for (SyntaxElementInfo<?> info : Skript.getEffects())    collect(registry, info, 1);
         for (SyntaxElementInfo<?> info : Skript.getConditions()) collect(registry, info, 1);
@@ -64,6 +64,10 @@ public final class SyntaxCollisionCheck {
             }
         }
 
+        return shadowed;
+    }
+
+    private static void print(List<String> shadowed) {
         if (shadowed.isEmpty())
             return;
 

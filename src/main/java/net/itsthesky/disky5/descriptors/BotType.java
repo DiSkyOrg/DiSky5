@@ -14,6 +14,7 @@ import net.itsthesky.disky5.annotations.Property;
 import net.itsthesky.disky5.annotations.SkriptType;
 import net.itsthesky.disky5.annotations.docs.Documentation;
 import net.itsthesky.disky5.core.Bot;
+import net.itsthesky.disky5.core.DiSkyConfig;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -27,9 +28,12 @@ public final class BotType {
     }
 
     @Property("token")
-    @Documentation(name = "Bot Token", description = "The bot's login token. Build-time only.",
+    @Documentation(name = "Bot Token", description = "The bot's login token. Build-time only. "
+            + "Reads as nothing when syntax.readable-token is false in config.yml.",
             examples = "set token of {_bot} to \"...\"", since = "5.0.0-a1")
-    public static @Nullable String token(Bot bot) { return bot.getToken(); }
+    public static @Nullable String token(Bot bot) {
+        return DiSkyConfig.get().readableToken() ? bot.getToken() : null;
+    }
     @Property.Setter("token")
     public static void setToken(Bot bot, String token) { bot.setToken(token); }
 

@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.Predicate;
 
 public final class DiSkySyntaxRegistry {
 
@@ -38,6 +40,13 @@ public final class DiSkySyntaxRegistry {
 
     public void addEnumType(String id, String name, List<String> values) {
         enumTypes.putIfAbsent(id, new TypeEntry(id, name, List.copyOf(values)));
+    }
+
+    public void removeElements(Set<String> elements) {
+        Predicate<SyntaxInfo> removed = s -> s.element() != null && elements.contains(s.element());
+        entitySyntaxes.values().forEach(syntaxes -> syntaxes.removeIf(removed));
+        core.removeIf(removed);
+        events.removeIf(removed);
     }
 
     public List<EntityInfo> entities() {

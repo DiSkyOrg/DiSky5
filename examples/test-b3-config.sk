@@ -1,0 +1,72 @@
+# config.yml and /disky (DiSky 5.0.0-b3).
+#
+# Typed by a human in a text channel of the test guild (the bot ignores other bots): "!b3-config".
+# Nothing is created on Discord. The /disky replies go to the console, read them next to the PASS lines.
+#
+# Run it twice:
+#   1. with the default plugins/DiSky/config.yml;
+#   2. with the config below, after a full server restart:
+#        errors:
+#          ignored-codes: [10014]
+#        syntax:
+#          readable-token: false
+#          disabled:
+#            - core#effect-await
+#            - member#kik
+#      Expected at startup: one "Disabled by config.yml: core#effect-await" line and one warning
+#      suggesting 'member#kick'. In a script, any 'await' line then fails to parse (check by adding one).
+#
+# Then stop the server while the bot is connected: it must stop without an error and within
+# bots.shutdown-timeout.
+
+on disky exception:
+    send "[config] on disky exception reached: %event-discorderror%" to console
+
+on message receive seen by "test-bot":
+    if discord content of event-message is "!b3-config":
+
+        # ------------------------------------------------------------ /disky
+        try:
+            execute console command "disky help"
+            execute console command "disky info"
+            execute console command "disky bots"
+            execute console command "disky bot test-bot"
+            execute console command "disky bot nobody at all"
+            send "[config] PASS commands ran for %name of event-bot%, check above: help, versions, bot list, bot details without a token, and 'No bot is named' for the last one" to console
+        catch {_e::*}:
+            send "[config] FAIL commands: %{_e::*}%" to console
+
+        try:
+            execute console command "disky reload"
+            send "[config] PASS reload ran, check: 'Nothing changed.' (unless the file was edited)" to console
+        catch {_e::*}:
+            send "[config] FAIL reload: %{_e::*}%" to console
+
+        try:
+            execute console command "disky debug"
+            send "[config] PASS debug ran, check plugins/DiSky/debug.txt: bots, disabled syntaxes, no token" to console
+        catch {_e::*}:
+            send "[config] FAIL debug: %{_e::*}%" to console
+
+        # ------------------------------------------------------------ syntax.readable-token
+        try:
+            set {_token} to discord token of event-bot
+            if {_token} is set:
+                send "[config] PASS readable-token: the token reads as set (expected with readable-token true)" to console
+            else:
+                send "[config] PASS readable-token: the token reads as nothing (expected with readable-token false)" to console
+        catch {_e::*}:
+            send "[config] FAIL readable-token: %{_e::*}%" to console
+
+        # ------------------------------------------------------------ errors.ignored-codes
+        try:
+            react to event-message with "disky_no_such_emoji"
+        catch {_e::*}:
+            set {_caught::*} to {_e::*}
+        if {_caught::*} is set:
+            send "[config] PASS ignored code still caught by try: %{_caught::*}%" to console
+        else:
+            send "[config] FAIL ignored code caught by try: no error reached the catch block" to console
+
+        # Outside try: with 10014 ignored, only the 'on disky exception' line appears, no error block.
+        react to event-message with "disky_no_such_emoji"

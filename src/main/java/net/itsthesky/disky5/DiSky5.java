@@ -5,7 +5,14 @@ import ch.njol.skript.SkriptConfig;
 import dev.faststats.ErrorTracker;
 import dev.faststats.Metrics;
 import dev.faststats.bukkit.BukkitContext;
+import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.requests.RestAction;
+import net.dv8tion.jda.api.sharding.ShardManager;
+import net.itsthesky.disky5.api.syntax.DisabledSyntax;
+import net.itsthesky.disky5.command.DiSkyCommand;
+import net.itsthesky.disky5.core.DiSkyConfig;
+import net.itsthesky.disky5.core.ShardShutdown;
+import org.bukkit.command.PluginCommand;
 import net.itsthesky.disky5.api.syntax.DiSkySyntaxRegistry;
 import net.itsthesky.disky5.api.syntax.ManifestJson;
 import net.itsthesky.disky5.api.syntax.SyntaxManifest;
@@ -66,7 +73,9 @@ import org.skriptlang.skript.addon.SkriptAddon;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.time.Duration;
 import java.util.ArrayList;
+import java.util.List;
 
 public final class DiSky5 extends JavaPlugin {
 
@@ -96,6 +105,7 @@ public final class DiSky5 extends JavaPlugin {
     public void onEnable() {
         instance = this;
         context.ready();
+        DiSkyConfig.load(configFile(), defaultConfig(), getLogger()::warning);
 
         if (!getServer().getPluginManager().isPluginEnabled("Skript")) {
             getLogger().severe("Skript is not installed or failed to enable; cannot start DiSky.");
@@ -179,6 +189,9 @@ public final class DiSky5 extends JavaPlugin {
             return;
         }
 
+        disableConfiguredSyntax();
+        registerCommand();
+
         RestAction.setDefaultFailure(t -> DiSkyRuntimeHandler.error(t));
 
         // Skript stops accepting registrations in a task of its own; this one runs after it, so every
@@ -187,11 +200,41 @@ public final class DiSky5 extends JavaPlugin {
 
         warnIfTypePropertiesDisabled();
 
-        SyntaxCollisionCheck.run();
+        if (DiSkyConfig.get().collisionWarnings())
+            SyntaxCollisionCheck.run();
 
         exportSyntaxManifest();
 
         getLogger().info("DiSky5 enabled: types, properties, bot lifecycle and error layer registered.");
+    }
+
+    public java.nio.file.Path configFile() {
+        return getDataFolder().toPath().resolve("config.yml");
+    }
+
+    public String defaultConfig() {
+        try (java.io.InputStream in = getResource("config.yml")) {
+            return new String(java.util.Objects.requireNonNull(in, "config.yml is missing from the jar").readAllBytes(),
+                java.nio.charset.StandardCharsets.UTF_8);
+        } catch (java.io.IOException ex) {
+            throw new java.io.UncheckedIOException(ex);
+        }
+    }
+
+    private void disableConfiguredSyntax() {
+        try {
+            DisabledSyntax.apply(DiSkyConfig.get().disabledSyntax(), addon.syntaxRegistry(),
+                DiSkySyntaxRegistry.INSTANCE, getLogger());
+        } catch (Throwable t) {
+            getLogger().severe("Could not apply syntax.disabled: " + t);
+        }
+    }
+
+    private void registerCommand() {
+        PluginCommand command = java.util.Objects.requireNonNull(getCommand("disky"), "'disky' is missing from plugin.yml");
+        DiSkyCommand executor = new DiSkyCommand(this);
+        command.setExecutor(executor);
+        command.setTabCompleter(executor);
     }
 
     private void exportSyntaxManifest() {
@@ -242,13 +285,23 @@ public final class DiSky5 extends JavaPlugin {
     public void onDisable() {
         context.shutdown();
 
+        List<JDA> shards = new ArrayList<>();
         for (Bot bot : new ArrayList<>(bots.all())) {
             try {
+                ShardManager manager = bot.getShardManager();
+                if (manager != null)
+                    shards.addAll(manager.getShards());
                 bot.shutdown();
             } catch (Throwable t) {
                 getLogger().warning("Error shutting down bot '" + bot.getName() + "': " + t.getMessage());
             }
         }
+
+        int forced = ShardShutdown.await(shards, Duration.ofSeconds(DiSkyConfig.get().shutdownTimeout()));
+        if (forced > 0)
+            getLogger().warning(forced + " shard(s) still had pending requests after "
+                + DiSkyConfig.get().shutdownTimeout() + "s and were stopped; raise bots.shutdown-timeout in "
+                + "config.yml to give them longer.");
     }
 
     private static void createRegisteringSpace(Runnable code) throws Exception {

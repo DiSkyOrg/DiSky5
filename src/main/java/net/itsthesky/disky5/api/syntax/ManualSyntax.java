@@ -67,7 +67,8 @@ public final class ManualSyntax {
             .id(kind.name().toLowerCase() + "-" + slug(display))
             .kind(kind)
             .name(display)
-            .patterns(patterns);
+            .patterns(patterns)
+            .element(clazz.getName());
         if (returnType != null)                                b.returnType(returnType);
         if (returnList)                                        b.returnList(true);
         if (changeModes != null && changeModes.length > 0)     b.changeModes(changeModes);

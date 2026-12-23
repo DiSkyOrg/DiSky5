@@ -71,8 +71,11 @@ public final class DiSkyRuntimeHandler {
             boolean silenced = errorEvent.isCancelled();
             if (!fromHandler && dispatch(new UncaughtError(error, bot)))
                 silenced = true;
-            if (!silenced)
-                print(error, displayStacktrace);
+            DiSkyConfig config = DiSkyConfig.get();
+            if (!silenced && config.ignoredCodes().contains(error.getCode()))
+                DiSkyConfig.debug("not printed (errors.ignored-codes): " + error);
+            else if (!silenced)
+                print(error, displayStacktrace && config.stacktrace());
 
             DiSky5.ERROR_TRACKER.trackError(error.getCause());
         });

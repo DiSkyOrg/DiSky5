@@ -39,7 +39,8 @@ public final class BuilderWriter {
             writeFactory(env, spec);
             generatedClasses.add(packageOf(spec.owner()) + "." + spec.className());
             record(syntaxRecords, codeNameByJdaFqn.get(spec.builderType().toString()), spec.humanName(),
-                spec.patterns(), spec.builderType().toString(), spec.docs(), false);
+                spec.patterns(), spec.builderType().toString(), spec.docs(), false,
+                packageOf(spec.owner()) + "." + spec.className());
         }
         List<BuildSpec> buildList = new ArrayList<>(builds);
         if (buildList.size() > 1) {
@@ -53,7 +54,8 @@ public final class BuilderWriter {
                 generatedClasses.add(packageOf(spec.owner()) + "." + spec.className());
             }
             record(syntaxRecords, spec.builderCodeName(), "result", spec.patterns(resultCodeName),
-                spec.resultFqn(), spec.docs(), true);
+                spec.resultFqn(), spec.docs(), true, buildList.size() > 1
+                    ? UNION_PACKAGE + "." + UNION_CLASS : packageOf(spec.owner()) + "." + spec.className());
         }
     }
 
@@ -321,7 +323,8 @@ public final class BuilderWriter {
     }
 
     private static void record(List<SyntaxRecord> syntaxRecords, String entityId, String name,
-                               List<String> patterns, String returnFqn, Documentation d, boolean awaitOnly) {
+                               List<String> patterns, String returnFqn, Documentation d, boolean awaitOnly,
+                               String element) {
         String docName = (d != null && !d.name().isBlank()) ? d.name() : null;
         List<String> description = d != null ? List.of(d.description()) : List.of();
         List<String> examples    = d != null ? List.of(d.examples())    : List.of();
@@ -329,6 +332,6 @@ public final class BuilderWriter {
         syntaxRecords.add(new SyntaxRecord(
             entityId, name, "EXPRESSION", returnFqn, false,
             List.of(), awaitOnly, awaitOnly, awaitOnly, false, false,
-            docName, description, examples, since, patterns));
+            docName, description, examples, since, patterns, element));
     }
 }

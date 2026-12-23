@@ -574,7 +574,8 @@ public final class DiSkyProcessor extends AbstractProcessor {
                                boolean awaitable, boolean restBacked, boolean retrieveOnly,
                                boolean shared, boolean writeOnly,
                                String docName, List<String> description,
-                               List<String> examples, String since, List<String> patterns) {}
+                               List<String> examples, String since, List<String> patterns,
+                               String element) {}
 
     public record EventRegistration(String name, List<String> patterns, ClassName skriptEvent,
                                     ClassName bukkitEvent, ClassName descriptor, ClassName jdaType,

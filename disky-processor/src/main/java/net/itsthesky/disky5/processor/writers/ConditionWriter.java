@@ -84,7 +84,7 @@ public final class ConditionWriter {
 
         emit(ctx, cls.build(), name);
         recordManifest(ctx, method, property,
-            List.of("%" + pluralUser + "% " + verb(cond) + " " + property));
+            List.of("%" + pluralUser + "% " + verb(cond) + " " + property), ctx.generatedPkg + "." + name);
     }
 
     private static void writeFullCondition(DescriptorContext ctx, ExecutableElement method,
@@ -167,7 +167,8 @@ public final class ConditionWriter {
             .build());
 
         emit(ctx, cls.build(), name);
-        recordManifest(ctx, method, splitCamel(method.getSimpleName().toString()), shownPatterns(cond));
+        recordManifest(ctx, method, splitCamel(method.getSimpleName().toString()), shownPatterns(cond),
+            ctx.generatedPkg + "." + name);
     }
 
     private static List<String> shownPatterns(Condition cond) {
@@ -189,7 +190,7 @@ public final class ConditionWriter {
     }
 
     private static void recordManifest(DescriptorContext ctx, ExecutableElement method,
-                                       String displayName, List<String> patterns) {
+                                       String displayName, List<String> patterns, String element) {
         Documentation d = method.getAnnotation(Documentation.class);
         String docName = (d != null && !d.name().isBlank()) ? d.name() : null;
         List<String> description = d != null ? List.of(d.description()) : List.of();
@@ -198,7 +199,7 @@ public final class ConditionWriter {
         ctx.syntaxRecords.add(new DiSkyProcessor.SyntaxRecord(
             ctx.codeName, displayName, "CONDITION", null, false,
             List.of(), false, false, false, false, false,
-            docName, description, examples, since, patterns));
+            docName, description, examples, since, patterns, element));
     }
 
     private static String negatedExpr(int[] negated) {

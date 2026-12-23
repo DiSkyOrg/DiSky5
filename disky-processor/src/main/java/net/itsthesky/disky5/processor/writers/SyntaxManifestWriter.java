@@ -76,7 +76,7 @@ public final class SyntaxManifestWriter {
             reg.addStatement("$L", syntaxBlock(
                 s.entityId(), slug(s.entityId(), s.name()), s.kind(), s.name(), patterns, type,
                 s.returnList(), s.changeModes(), s.awaitable(), s.restBacked(), s.retrieveOnly(),
-                false, s.writeOnly(), s.since(), s.description(), s.examples()).build());
+                false, s.writeOnly(), s.since(), s.description(), s.examples(), s.element()).build());
         }
 
         for (SharedContribution c : shared) {
@@ -89,7 +89,8 @@ public final class SyntaxManifestWriter {
                 c.codeName(), slug(c.codeName(), c.sharedName()), "PROPERTY", c.sharedName(),
                 propertyPatterns(c.sharedName(), c.codeName()), type, false,
                 c.settable() ? List.of("SET") : List.of(),
-                false, false, false, true, c.method() == null, since, description, examples).build());
+                false, false, false, true, c.method() == null, since, description, examples,
+                TypePropertyWriter.elementFor(c.sharedName())).build());
         }
 
         for (EventRegistration e : events)
@@ -136,7 +137,7 @@ public final class SyntaxManifestWriter {
             String[] type, boolean returnList, List<String> changeModes,
             boolean awaitable, boolean restBacked, boolean retrieveOnly,
             boolean shared, boolean writeOnly, String since,
-            List<String> description, List<String> examples) {
+            List<String> description, List<String> examples, String element) {
         CodeBlock.Builder b = CodeBlock.builder()
             .add("r.addSyntax($S, $T.builder()", entityId, SYNTAX_INFO)
             .add(".id($S).kind($T.$L).name($S)", id, SYNTAX_KIND, kind, name)
@@ -151,6 +152,7 @@ public final class SyntaxManifestWriter {
         if (notBlank(since))             b.add(".since($S)", since);
         if (!description.isEmpty())      b.add(".description($L)", literals(description));
         if (!examples.isEmpty())         b.add(".examples($L)", literals(examples));
+        if (element != null)             b.add(".element($S)", element);
         return b.add(".build())");
     }
 
@@ -162,6 +164,7 @@ public final class SyntaxManifestWriter {
         if (notBlank(e.since()))         b.add(".since($S)", e.since());
         if (notBlank(e.description()))   b.add(".description($L)", literals(List.of(e.description())));
         if (!e.examples().isEmpty())     b.add(".examples($L)", literals(e.examples()));
+        b.add(".element($S)", e.skriptEvent().reflectionName());
         b.add(".event($L)", eventDetails(e, byJdaFqn));
         return b.add(".build())");
     }

@@ -10,5 +10,16 @@ load: POSTWORLD
 
 depend: [ Skript ]
 
+commands:
+  disky:
+    description: DiSky status, bots, configuration reload and debug report.
+    usage: /disky help
+    permission: disky.admin
+
+permissions:
+  disky.admin:
+    description: Access to the /disky command.
+    default: op
+
 authors: [ ItsTheSky ]
 website: disky.me

@@ -49,6 +49,14 @@ public final class TypePropertyWriter {
     private static final ParameterizedTypeName PROPERTY_OF_HANDLER = ParameterizedTypeName.get(
         SkriptTypes.PROPERTY, HANDLER_WILDCARD);
 
+    // The class that owns a shared property's syntax, or null when Skript itself does.
+    static String elementFor(String name) {
+        Builtin builtin = BUILTINS.get(name);
+        if (builtin != null && builtin.fallback() == null)
+            return null;
+        return PACKAGE + ".GeneratedPropExpr_" + NameUtils.toClassName(builtin == null ? name : builtin.fallback());
+    }
+
     public static void write(ProcessingEnvironment env,
                              Map<String, List<SharedContribution>> byName,
                              Map<String, SharedDoc> docs) throws IOException {

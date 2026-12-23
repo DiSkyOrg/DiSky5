@@ -21,7 +21,8 @@ public record SyntaxInfo(
         List<String> requiredIntents,
         boolean deprecated,
         String deprecatedReason,
-        EventDetails event
+        EventDetails event,
+        String element
 ) {
     public static Builder builder() {
         return new Builder();
@@ -46,6 +47,7 @@ public record SyntaxInfo(
         private boolean deprecated;
         private String deprecatedReason;
         private EventDetails event;
+        private String element;
 
         public Builder id(String id) { this.id = id; return this; }
         public Builder entityId(String entityId) { this.entityId = entityId; return this; }
@@ -71,6 +73,7 @@ public record SyntaxInfo(
             this.deprecated = deprecated; this.deprecatedReason = reason; return this;
         }
         public Builder event(EventDetails event) { this.event = event; return this; }
+        public Builder element(String element) { this.element = element; return this; }
 
         public SyntaxInfo build() {
             if (id == null || id.isBlank())
@@ -82,7 +85,7 @@ public record SyntaxInfo(
                     List.copyOf(patterns), returnType, returnList,
                     List.copyOf(changeModes), a, shared, writeOnly, since,
                     List.copyOf(description), List.copyOf(examples),
-                    List.copyOf(requiredIntents), deprecated, deprecatedReason, event);
+                    List.copyOf(requiredIntents), deprecated, deprecatedReason, event, element);
         }
     }
 }
