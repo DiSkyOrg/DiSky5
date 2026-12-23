@@ -5,6 +5,7 @@ import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Invite;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Message;
+import net.dv8tion.jda.api.entities.MessageReaction;
 import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.entities.ScheduledEvent;
 import net.dv8tion.jda.api.entities.User;
@@ -50,6 +51,7 @@ public final class Conversions {
         // Same rendering as V4, so "%event-guild%" in a script still prints a name, not JDA's toString.
         return switch (value) {
             case Emoji emoji -> emoji.getFormatted();
+            case MessageReaction reaction -> reaction.getEmoji().getFormatted();
             case Message message -> message.getContentRaw();
             case Member member -> member.getUser().getEffectiveName();
             case User user -> user.getEffectiveName();

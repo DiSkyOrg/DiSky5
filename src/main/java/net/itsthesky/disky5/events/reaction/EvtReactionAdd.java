@@ -23,7 +23,8 @@ import org.jetbrains.annotations.Nullable;
         name = "Reaction Add",
         description = {
                 "Fired when a message, that can be seen by the bot, receive a reaction.",
-                "This will be fired, by default, both guild & private messages, use the 'event is from guild' condition to avoid confusion."
+                "This will be fired, by default, both guild & private messages, use the 'event is from guild' condition to avoid confusion.",
+                "'event-reaction' is the reaction object. It carries no count here: read it with 'await'."
         },
         examples = {
                 "on reaction add:",

@@ -1,0 +1,256 @@
+# Messages area of DiSky 5.0.0-b3: reactions, voice messages, post / reply / edit payloads, published,
+# pinned date, forwarded copy. Type "!b3-messages" in a text channel of the test guild and look for FAIL.
+# Everything happens in a channel the script creates and destroys; replies sent in your channel are
+# destroyed too.
+#
+# Test files, to put in the server's plugins/DiSky/test-b3/ folder:
+#   ffmpeg -f lavfi -i "sine=frequency=440:duration=3" -c:a libopus voice.ogg
+#   ffmpeg -f lavfi -i "sine=frequency=440:duration=2" -c:a pcm_s16le voice.wav
+#   ffmpeg -f lavfi -i "sine=frequency=440:duration=2" -c:a libvorbis vorbis.ogg
+#   ffmpeg -f lavfi -i "color=c=blue:s=320x320" -frames:v 1 sticker.png
+#   ffmpeg -f lavfi -i "color=c=red:s=128x128" -frames:v 1 emote.png
+#
+# Needs: Manage Channels, Manage Messages, Read Message History, Add Reactions, Attach Files,
+# Send Voice Messages, Create Expressions, Manage Expressions; one free emote slot and one free
+# sticker slot. The "published" step needs a community server.
+# Not covered (needs a click): a sticker in an interaction reply must be refused.
+
+options:
+	bot: "test-bot"
+	dir: plugins/DiSky/test-b3
+
+on reaction add seen by {@bot}:
+	if {-b3::reacted} is set:
+		if discord id of reaction message is {-b3::reacted}:
+			try:
+				set {_r} to event-reaction
+				await set {_count} to reaction count of {_r}
+				await set {_normal} to normal reaction count of {_r}
+				await set {_super} to super reaction count of {_r}
+				await set {_users::*} to reacted users of {_r}
+				send "[MSG] PASS event-reaction add: %{_r}%, emoji %reacted emoji of {_r}%, count %{_count}% (normal %{_normal}%, super %{_super}%), users %{_users::*}%" to console
+			catch {_e::*}:
+				send "[MSG] FAIL event-reaction add: %{_e::*}%" to console
+
+on reaction remove seen by {@bot}:
+	if {-b3::reacted} is set:
+		if discord id of reaction message is {-b3::reacted}:
+			try:
+				await set {_count} to reaction count of event-reaction
+				send "[MSG] PASS event-reaction remove: %event-reaction%, count now %{_count}% (expect 0)" to console
+			catch {_e::*}:
+				send "[MSG] FAIL event-reaction remove: %{_e::*}%" to console
+
+on message receive seen by {@bot}:
+	if discord content of event-message is "!b3-messages":
+		set {_guild} to event-guild
+		set {_here} to event-channel
+		try:
+			set {_cb} to a new text channel builder named "disky-b3-messages" in {_guild}
+			await set {_c} to the build result of {_cb}
+			send "[MSG] PASS setup: channel %discord id of {_c}%" to console
+		catch {_e::*}:
+			send "[MSG] FAIL setup: %{_e::*}%" to console
+			stop
+
+		# ------------------------------------------------------------ reactions
+		try:
+			set {_mb} to a new message with content "react here" in {_c}
+			await set {_m} to the build result of {_mb}
+			set {_eb} to a new emote builder named "diskyb3" with image "{@dir}/emote.png" in {_guild}
+			await set {_emote} to the built emote from {_eb}
+			set {-b3::reacted} to discord id of {_m}
+			react to {_m} with "✅"
+			react to {_m} with {_emote}
+			wait 3 seconds
+			await set {_m} to message with id (discord id of {_m}) from {_c}
+			set {_rs::*} to reactions of {_m}
+			send "[MSG] PASS reactions: %size of {_rs::*}% (expect 2): %{_rs::*}%" to console
+			loop {_rs::*}:
+				send "[MSG] PASS reaction %loop-value%: emoji %reacted emoji of loop-value%, count %reaction count of loop-value%, normal %normal reaction count of loop-value%, super %super reaction count of loop-value%" to console
+				if loop-value is self:
+					send "[MSG] PASS %loop-value% is self" to console
+				else:
+					send "[MSG] FAIL %loop-value% should be self" to console
+				if loop-value is super:
+					send "[MSG] FAIL %loop-value% should not be super" to console
+				else:
+					send "[MSG] PASS %loop-value% is not super" to console
+				await set {_users::*} to reacted users of loop-value
+				send "[MSG] PASS reacted users of %loop-value%: %{_users::*}% (expect the bot)" to console
+		catch {_e::*}:
+			send "[MSG] FAIL reactions: %{_e::*}%" to console
+		try:
+			suppress {_emote} from {_m}
+			wait 3 seconds
+		catch {_e::*}:
+			send "[MSG] FAIL suppress reaction: %{_e::*}%" to console
+		delete {-b3::reacted}
+		if {_emote} is set:
+			destroy {_emote}
+
+		# ------------------------------------------------------------ voice messages
+		try:
+			post voice message "{@dir}/voice.ogg" to {_c}
+			await set {_last::*} to the last 1 messages of {_c}
+			set {_a::*} to discord attachments of {_last::1}
+			if {_last::1} is a voice message:
+				send "[MSG] PASS voice ogg: %file name of {_a::1}%, %attachment duration of {_a::1}% (expect 3 seconds)" to console
+			else:
+				send "[MSG] FAIL voice ogg: not flagged as a voice message" to console
+		catch {_e::*}:
+			send "[MSG] FAIL voice ogg: %{_e::*}%" to console
+		try:
+			set {_f} to a new file upload from file "{@dir}/voice.wav"
+			post voice message {_f} to {_c}
+			await set {_last::*} to the last 1 messages of {_c}
+			set {_a::*} to discord attachments of {_last::1}
+			if {_last::1} is a voice message:
+				send "[MSG] PASS voice wav upload: %file name of {_a::1}%, %attachment duration of {_a::1}% (expect 2 seconds)" to console
+			else:
+				send "[MSG] FAIL voice wav upload: not flagged as a voice message" to console
+		catch {_e::*}:
+			send "[MSG] FAIL voice wav upload: %{_e::*}%" to console
+		try:
+			post voice message "{@dir}/vorbis.ogg" to {_c}
+			send "[MSG] FAIL voice vorbis: accepted" to console
+		catch {_e::*}:
+			send "[MSG] PASS voice vorbis refused: %{_e::*}%" to console
+
+		# ------------------------------------------------------------ post: files, sticker, builder
+		try:
+			set {_f} to a new file upload from file "{@dir}/emote.png"
+			post {_f} to {_c}
+			await set {_last::*} to the last 1 messages of {_c}
+			set {_a::*} to discord attachments of {_last::1}
+			send "[MSG] PASS post one file: %size of {_a::*}% attachment(s), %file name of {_a::1}%" to console
+			set {_files::1} to a new file upload from file "{@dir}/emote.png" with spoiler true
+			set {_files::2} to a new file upload from file "{@dir}/sticker.png"
+			post {_files::*} to {_c}
+			await set {_last::*} to the last 1 messages of {_c}
+			set {_a::*} to discord attachments of {_last::1}
+			send "[MSG] PASS post file list: %size of {_a::*}% (expect 2), first %file name of {_a::1}%" to console
+		catch {_e::*}:
+			send "[MSG] FAIL post files: %{_e::*}%" to console
+		try:
+			set {_sb} to a new sticker builder named "diskyb3" with file "{@dir}/sticker.png" in {_guild}
+			add "tada" to sticker tags of {_sb}
+			await set {_st} to the built guildsticker from {_sb}
+			post {_st} to {_c}
+			await set {_last::*} to the last 1 messages of {_c}
+			send "[MSG] PASS post sticker: message %discord id of {_last::1}% by %discord author of {_last::1}% (check the sticker shows)" to console
+			reply with {_st}
+			await set {_reply::*} to the last 1 messages of {_here}
+			send "[MSG] PASS reply with sticker: message %discord id of {_reply::1}%" to console
+			destroy {_reply::1}
+		catch {_e::*}:
+			send "[MSG] FAIL sticker: %{_e::*}%" to console
+		if {_st} is set:
+			destroy {_st}
+		try:
+			set {_f} to a new file upload from file "{@dir}/emote.png"
+			reply with {_f}
+			await set {_reply::*} to the last 1 messages of {_here}
+			set {_a::*} to discord attachments of {_reply::1}
+			send "[MSG] PASS reply with file: %file name of {_a::1}%" to console
+			destroy {_reply::1}
+		catch {_e::*}:
+			send "[MSG] FAIL reply with file: %{_e::*}%" to console
+		try:
+			set {_mb} to a new message with content "builder in its own channel" in {_c}
+			set suppressed notifications of {_mb} to true
+			post {_mb} to {_c}
+			await set {_last::*} to the last 1 messages of {_c}
+			send "[MSG] PASS post builder, same channel: %discord content of {_last::1}%" to console
+			set {_mb} to a new message with content "builder posted elsewhere" in {_here}
+			post {_mb} to {_c}
+			await set {_last::*} to the last 1 messages of {_c}
+			send "[MSG] PASS post builder, other channel: %discord content of {_last::1}%" to console
+		catch {_e::*}:
+			send "[MSG] FAIL post builder: %{_e::*}%" to console
+
+		# ------------------------------------------------------------ edit
+		try:
+			set {_embed} to a new discord embed
+			set title of {_embed} to "before"
+			set {_mb} to a new message with content "before" in {_c}
+			add {_embed} to embeds of {_mb}
+			await set {_m} to the build result of {_mb}
+
+			set title of {_embed} to "after"
+			set {_eb2} to a new message with content "after" in {_c}
+			add {_embed} to embeds of {_eb2}
+			set {_f} to a new file upload from file "{@dir}/emote.png"
+			add {_f} to attachments of {_eb2}
+			edit {_m} to show {_eb2}
+			await set {_m} to message with id (discord id of {_m}) from {_c}
+			set {_es::*} to embeds of {_m}
+			set {_a::*} to discord attachments of {_m}
+			send "[MSG] PASS edit with builder: content '%discord content of {_m}%', embed '%title of {_es::1}%', %size of {_a::*}% attachment(s) (expect after, after, 1)" to console
+
+			edit {_m} to show "text only"
+			await set {_m} to message with id (discord id of {_m}) from {_c}
+			set {_es::*} to embeds of {_m}
+			set {_a::*} to discord attachments of {_m}
+			send "[MSG] PASS edit with text: content '%discord content of {_m}%', %size of {_es::*}% embed(s), %size of {_a::*}% attachment(s) (expect text only, 0, 0)" to console
+		catch {_e::*}:
+			send "[MSG] FAIL edit: %{_e::*}%" to console
+		try:
+			set {_p} to a new poll asking "no"
+			add a new poll answer with text "a" to poll answer drafts of {_p}
+			set {_mb} to a new message with content "x" in {_c}
+			set attached poll of {_mb} to {_p}
+			edit {_m} to show {_mb}
+			send "[MSG] FAIL edit with a poll: accepted" to console
+		catch {_e::*}:
+			send "[MSG] PASS edit with a poll refused: %{_e::*}%" to console
+
+		# ------------------------------------------------------------ pinned date
+		try:
+			await set {_d} to pinned date of {_m}
+			send "[MSG] FAIL pinned date of a message that is not pinned: %{_d}%" to console
+		catch {_e::*}:
+			send "[MSG] PASS pinned date refused: %{_e::*}%" to console
+		try:
+			pin {_m}
+			wait 1 second
+			await set {_pins::*} to pinned messages of {_c}
+			await set {_d} to pinned date of {_pins::1}
+			send "[MSG] PASS pinned date: %{_d}% (expect now)" to console
+			unpin {_m}
+		catch {_e::*}:
+			send "[MSG] FAIL pinned date: %{_e::*}%" to console
+
+		# ------------------------------------------------------------ forwarded copy
+		try:
+			await set {_copy} to the forwarded copy of {_m} to {_c}
+			if {_copy} is forwarded:
+				send "[MSG] PASS forwarded copy: %discord id of {_copy}%" to console
+			else:
+				send "[MSG] FAIL forwarded copy: not flagged as forwarded" to console
+		catch {_e::*}:
+			send "[MSG] FAIL forwarded copy: %{_e::*}%" to console
+
+		# ------------------------------------------------------------ published
+		try:
+			set {_nb} to a new news channel builder named "disky-b3-news" in {_guild}
+			await set {_news} to the build result of {_nb}
+			set {_mb} to a new message with content "publish me" in {_news}
+			await set {_n} to the build result of {_mb}
+			if {_n} is published:
+				send "[MSG] FAIL published: true before publishing" to console
+			else:
+				send "[MSG] PASS not published yet" to console
+			publish {_n}
+			await set {_n} to message with id (discord id of {_n}) from {_news}
+			if {_n} is published:
+				send "[MSG] PASS published" to console
+			else:
+				send "[MSG] FAIL published: still false after publishing" to console
+		catch {_e::*}:
+			send "[MSG] FAIL published (community server required): %{_e::*}%" to console
+
+		if {_news} is set:
+			destroy {_news}
+		destroy {_c}
+		send "[MSG] done" to console

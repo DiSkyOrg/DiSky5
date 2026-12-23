@@ -63,6 +63,7 @@ entity pollbuilder | code=pollbuilder | name=Poll Builder | parent=- | jda=net.i
 entity postcontainer | code=postcontainer | name=Post Channel | parent=guildchannel | jda=net.dv8tion.jda.api.entities.channel.attribute.IPostContainer
 entity privatechannel | code=privatechannel | name=Privatechannel | parent=messagechannel | jda=net.dv8tion.jda.api.entities.channel.concrete.PrivateChannel
 entity radiogroup | code=radiogroup | name=Radio Group | parent=component | jda=net.itsthesky.disky5.api.components.RadioGroupBuilder
+entity reaction | code=reaction | name=Reaction | parent=- | jda=net.dv8tion.jda.api.entities.MessageReaction
 entity role | code=role | name=Role | parent=- | jda=net.dv8tion.jda.api.entities.Role
 entity roleaction | code=roleaction | name=Role Builder | parent=- | jda=net.dv8tion.jda.api.requests.restaction.RoleAction
 entity rolecolor | code=rolecolor | name=Rolecolor | parent=- | jda=net.dv8tion.jda.api.entities.RoleColors
@@ -576,7 +577,7 @@ event-value event-reaction-add | name=emote | type=emote | time=present
 event-value event-reaction-add | name=guild | type=guild | time=present
 event-value event-reaction-add | name=member | type=member | time=present
 event-value event-reaction-add | name=messageAuthorId | type=long | time=present
-event-value event-reaction-add | name=reaction | type=messagereaction | time=present
+event-value event-reaction-add | name=reaction | type=reaction | time=present
 event-value event-reaction-add | name=user | type=user | time=present
 event-value event-reaction-remove | name=bot | type=bot | time=present
 event-value event-reaction-remove | name=channel | type=channel | time=present
@@ -584,6 +585,7 @@ event-value event-reaction-remove | name=emoji | type=emoji | time=present
 event-value event-reaction-remove | name=emote | type=emote | time=present
 event-value event-reaction-remove | name=guild | type=guild | time=present
 event-value event-reaction-remove | name=member | type=member | time=present
+event-value event-reaction-remove | name=reaction | type=reaction | time=present
 event-value event-reaction-remove | name=user | type=user | time=present
 event-value event-reaction-remove-all | name=bot | type=bot | time=present
 event-value event-reaction-remove-all | name=channel | type=channel | time=present
@@ -908,7 +910,8 @@ syntax containersection/containersection-components | kind=PROPERTY | name=compo
 syntax containersection/containersection-new-section | kind=EXPRESSION | name=new section | return=containersection | modes= | shared=false | writeOnly=false | patterns=(a|an|[a] new) [container] section [with [the] accessory %-component%] [with [the] text[s] %-strings%]
 syntax core/ban-by-id | kind=EFFECT | name=ban by id | return=- | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=false, restBacked=true, retrieveOnly=false] | patterns=[discord] ban [the] [user] [with] [id] %string% (from|of) [the] [guild] %guild% [and (delete|remove) %-timespan% [worth ]of message[s]] [(due to|because of|with [the] reason) %-string%]
 syntax core/destroy | kind=EFFECT | name=destroy | return=- | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=false, restBacked=true, retrieveOnly=false] | patterns=destroy [the] %message/role/channel/emote/webhook/scheduledevent/guildsticker/automodrule%
-syntax core/post | kind=EFFECT | name=post | return=- | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=false, restBacked=true, retrieveOnly=false] | patterns=(post|dispatch) %string/embedbuilder/component/pollbuilder% (in|to) [the] [channel] %messagechannel%
+syntax core/post | kind=EFFECT | name=post | return=- | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=false, restBacked=true, retrieveOnly=false] | patterns=(post|dispatch) %string/embedbuilder/component/pollbuilder/messageaction/guildsticker/fileupload% (in|to) [the] [channel] %messagechannel% ;; (post|dispatch) %fileuploads% (in|to) [the] [channel] %messagechannel%
+syntax core/post-voice-message | kind=EFFECT | name=post voice message | return=- | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=false, restBacked=true, retrieveOnly=false] | patterns=(post|dispatch) voice message %string/fileupload% (in|to) [the] [channel] %messagechannel%
 syntax core/webhook-delete | kind=EFFECT | name=webhook delete | return=- | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=false, restBacked=true, retrieveOnly=false] | patterns=[discord] delete [the] webhook message %string/message% of [the] [webhook] [client] %webhookclient% [in [the] thread %-threadchannel%]
 syntax core/webhook-edit | kind=EFFECT | name=webhook edit | return=- | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=false, restBacked=true, retrieveOnly=false] | patterns=edit [the] webhook message %string/message% of [the] [webhook] [client] %webhookclient% (with|to show) %string/embedbuilder/component/messageaction% [in [the] thread %-threadchannel%]
 syntax discordcommand/discordcommand-aliases | kind=PROPERTY | name=aliases | return=text[] | modes= | shared=false | writeOnly=false | patterns=[the] [discord] aliases of %discordcommand% ;; %discordcommand%'s [discord] aliases
@@ -1237,7 +1240,7 @@ syntax message/message-discord-attachments | kind=PROPERTY | name=discord attach
 syntax message/message-discord-author | kind=PROPERTY | name=discord author | return=user | modes= | shared=false | writeOnly=false | patterns=[the] discord author of %message% ;; %message%'s discord author
 syntax message/message-discord-components | kind=PROPERTY | name=discord components | return=component[] | modes= | shared=false | writeOnly=false | patterns=[the] discord components of %message% ;; %message%'s discord components
 syntax message/message-discord-content | kind=PROPERTY | name=discord content | return=text | modes= | shared=false | writeOnly=false | patterns=[the] discord content of %message% ;; %message%'s discord content
-syntax message/message-edit | kind=EFFECT | name=edit | return=- | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=false, restBacked=true, retrieveOnly=false] | patterns=edit [the] [message] %message% (with|to show) %string/embedbuilder/component%
+syntax message/message-edit | kind=EFFECT | name=edit | return=- | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=false, restBacked=true, retrieveOnly=false] | patterns=edit [the] [message] %message% (with|to show) %string/embedbuilder/component/messageaction%
 syntax message/message-edited | kind=CONDITION | name=edited | return=- | modes= | shared=false | writeOnly=false | patterns=%messages% (is|are) edited
 syntax message/message-embeds | kind=PROPERTY | name=embeds | return=messageembed[] | modes= | shared=false | writeOnly=false | patterns=[the] [discord] embeds of %message% ;; %message%'s [discord] embeds
 syntax message/message-end-poll | kind=EFFECT | name=end poll | return=- | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=false, restBacked=true, retrieveOnly=false] | patterns=end [the] poll of [the] [message] %message% [now]
@@ -1258,11 +1261,13 @@ syntax message/message-mentioned-voice-channels | kind=PROPERTY | name=mentioned
 syntax message/message-message-with-id | kind=GETTER | name=message with id | return=message | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=true, restBacked=false, retrieveOnly=true] | patterns=message with id %string% (in|from) [the] [text] [channel] %messagechannel%
 syntax message/message-pin | kind=EFFECT | name=pin | return=- | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=false, restBacked=true, retrieveOnly=false] | patterns=pin [the] [message] %message%
 syntax message/message-pinned | kind=CONDITION | name=pinned | return=- | modes= | shared=false | writeOnly=false | patterns=%messages/threadchannels% (is|are) pinned
+syntax message/message-pinned-date | kind=PROPERTY | name=pinned date | return=date | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=true, restBacked=false, retrieveOnly=true] | patterns=[the] [discord] pinned date of %message% ;; %message%'s [discord] pinned date
 syntax message/message-poll | kind=PROPERTY | name=poll | return=messagepoll | modes= | shared=false | writeOnly=false | patterns=[the] [discord] poll of %message% ;; %message%'s [discord] poll
 syntax message/message-publish | kind=EFFECT | name=publish | return=- | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=false, restBacked=true, retrieveOnly=false] | patterns=[discord] (publish|crosspost) [the] [message] %message%
+syntax message/message-published-crossposted | kind=CONDITION | name=(published|crossposted) | return=- | modes= | shared=false | writeOnly=false | patterns=%messages% (is|are) (published|crossposted)
 syntax message/message-purge | kind=EFFECT | name=purge | return=- | modes= | shared=false | writeOnly=false | patterns=purge [the] [message[s]] %messages%
 syntax message/message-react | kind=EFFECT | name=react | return=- | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=false, restBacked=true, retrieveOnly=false] | patterns=react to [the] [message] %message% with [the] %emojis/strings%
-syntax message/message-reactions | kind=PROPERTY | name=reactions | return=messagereaction[] | modes= | shared=false | writeOnly=false | patterns=[the] [discord] reactions of %message% ;; %message%'s [discord] reactions
+syntax message/message-reactions | kind=PROPERTY | name=reactions | return=reaction[] | modes= | shared=false | writeOnly=false | patterns=[the] [discord] reactions of %message% ;; %message%'s [discord] reactions
 syntax message/message-referenced-message | kind=PROPERTY | name=referenced message | return=message | modes= | shared=false | writeOnly=false | patterns=[the] [discord] referenced message of %message% ;; %message%'s [discord] referenced message
 syntax message/message-suppress-embeds | kind=EFFECT | name=suppress embeds | return=- | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=false, restBacked=true, retrieveOnly=false] | patterns=(suppress|hide) [the] [discord] [link] embed[s] [message] (of|from) [the] [discord] [message] %message%
 syntax message/message-tts | kind=CONDITION | name=tts | return=- | modes= | shared=false | writeOnly=false | patterns=%messages% (is|are) tts
@@ -1327,6 +1332,13 @@ syntax radiogroup/radiogroup-label | kind=PROPERTY | name=label | return=text | 
 syntax radiogroup/radiogroup-new-radio-group | kind=EXPRESSION | name=new radio group | return=radiogroup | modes= | shared=false | writeOnly=false | patterns=(a|an|[a] new) radio group [with] [the] id %string% (named|labeled|with [the] label) %string%
 syntax radiogroup/radiogroup-options | kind=PROPERTY | name=options | return=text[] | modes=ADD,DELETE,REMOVE,SET | shared=false | writeOnly=false | patterns=[the] [discord] options of %radiogroup% ;; %radiogroup%'s [discord] options
 syntax radiogroup/radiogroup-required | kind=PROPERTY | name=required | return=boolean | modes=SET | shared=false | writeOnly=false | patterns=[the] [discord] required of %radiogroup% ;; %radiogroup%'s [discord] required
+syntax reaction/reaction-normal-reaction-count | kind=PROPERTY | name=normal reaction count | return=number | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=true, restBacked=false, retrieveOnly=false] | patterns=[the] [discord] normal reaction count of %reaction% ;; %reaction%'s [discord] normal reaction count
+syntax reaction/reaction-reacted-emoji | kind=PROPERTY | name=reacted emoji | return=emoji | modes= | shared=false | writeOnly=false | patterns=[the] [discord] reacted emoji of %reaction% ;; %reaction%'s [discord] reacted emoji
+syntax reaction/reaction-reacted-users | kind=PROPERTY | name=reacted users | return=user[] | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=true, restBacked=false, retrieveOnly=true] | patterns=[the] [discord] reacted users of %reaction% ;; %reaction%'s [discord] reacted users
+syntax reaction/reaction-reaction-count | kind=PROPERTY | name=reaction count | return=number | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=true, restBacked=false, retrieveOnly=false] | patterns=[the] [discord] reaction count of %reaction% ;; %reaction%'s [discord] reaction count
+syntax reaction/reaction-self-reaction | kind=CONDITION | name=self [reaction] | return=- | modes= | shared=false | writeOnly=false | patterns=%reactions% (is|are) self [reaction]
+syntax reaction/reaction-super-reaction | kind=CONDITION | name=super [reaction] | return=- | modes= | shared=false | writeOnly=false | patterns=%reactions% (is|are) super [reaction]
+syntax reaction/reaction-super-reaction-count | kind=PROPERTY | name=super reaction count | return=number | modes= | shared=false | writeOnly=false | async=AsyncInfo[awaitable=true, restBacked=false, retrieveOnly=false] | patterns=[the] [discord] super reaction count of %reaction% ;; %reaction%'s [discord] super reaction count
 syntax role/role-color | kind=PROPERTY | name=color | return=color | modes=SET | shared=true | writeOnly=false | patterns=[the] [discord] color of %role% ;; %role%'s [discord] color
 syntax role/role-discord-permissions | kind=PROPERTY | name=discord permissions | return=permission[] | modes=ADD,DELETE,REMOVE,SET | shared=false | writeOnly=false | async=AsyncInfo[awaitable=true, restBacked=true, retrieveOnly=false] | patterns=[the] discord permissions of %role% ;; %role%'s discord permissions
 syntax role/role-guild | kind=PROPERTY | name=guild | return=guild | modes= | shared=true | writeOnly=false | patterns=[the] [discord] guild of %role% ;; %role%'s [discord] guild
@@ -1607,7 +1619,6 @@ type messagechannel | name=Messagechannel | values=
 type messagecommand | name=Message Command | values=
 type messageembed | name=MessageEmbed | values=
 type messagepoll | name=Messagepoll | values=
-type messagereaction | name=MessageReaction | values=
 type modal | name=Modal | values=
 type newschannel | name=Newschannel | values=
 type number | name=Number | values=
@@ -1621,6 +1632,7 @@ type pollanswerdata | name=Poll Answer Draft | values=
 type pollbuilder | name=Poll Builder | values=
 type privatechannel | name=Privatechannel | values=
 type radiogroup | name=Radio Group | values=
+type reaction | name=Reaction | values=
 type richcustomemoji | name=RichCustomEmoji | values=
 type role | name=Role | values=
 type roleaction | name=Role Builder | values=

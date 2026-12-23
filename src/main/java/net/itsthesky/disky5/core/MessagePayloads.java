@@ -2,6 +2,7 @@ package net.itsthesky.disky5.core;
 
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.components.utils.ComponentSerializer;
+import net.dv8tion.jda.api.entities.Message;
 import net.itsthesky.disky5.api.components.ComponentBuilder;
 import net.itsthesky.disky5.api.components.MessageComponents;
 import net.itsthesky.disky5.api.polls.PollBuilder;
@@ -19,12 +20,32 @@ public final class MessagePayloads {
 
     private MessagePayloads() {}
 
+    public static MessageCreateData toCreateData(Object[] payloads) {
+        if (payloads.length == 1)
+            return toCreateData(payloads[0]);
+        if (payloads.length == 0)
+            throw new IllegalArgumentException("there is nothing to send: the content is not set");
+        List<FileUpload> files = new ArrayList<>(payloads.length);
+        for (Object payload : payloads) {
+            if (!(payload instanceof FileUpload file))
+                throw new IllegalArgumentException("only file uploads can be sent several at once; "
+                    + "send the other contents one by one, or put them in a message builder");
+            files.add(file);
+        }
+        if (files.size() > Message.MAX_FILE_AMOUNT)
+            throw new IllegalArgumentException("a message carries " + Message.MAX_FILE_AMOUNT
+                + " files at most, this one would have " + files.size());
+        return new MessageCreateBuilder().setFiles(materialize(files)).build();
+    }
+
     public static MessageCreateData toCreateData(Object payload) {
         MessageCreateBuilder builder = new MessageCreateBuilder();
         if (payload instanceof EmbedBuilder embed)
             builder.setEmbeds(embed.build());
         else if (payload instanceof MessageCreateRequest<?> request)
             copy(request, builder);
+        else if (payload instanceof FileUpload file)
+            builder.setFiles(materialize(List.of(file)));
         else if (payload instanceof PollBuilder poll)
             builder.setPoll(poll.build());
         else if (payload instanceof ComponentBuilder<?> component)
@@ -43,6 +64,8 @@ public final class MessagePayloads {
             FileUpload open = FileUpload.fromData(upload.getData(), upload.getName());
             if (upload.getDescription() != null)
                 open.setDescription(upload.getDescription());
+            if (upload.toAttachmentData(0).getBoolean("is_spoiler", false))
+                open.asSpoiler();
             opened.add(open);
         }
         return opened;

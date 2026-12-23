@@ -1,16 +1,25 @@
 package net.itsthesky.disky5.actions;
 
 import net.dv8tion.jda.api.entities.Message;
+import net.dv8tion.jda.api.entities.channel.middleman.GuildMessageChannel;
 import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.entities.emoji.CustomEmoji;
 import net.dv8tion.jda.api.entities.emoji.Emoji;
 import net.dv8tion.jda.api.entities.messages.MessagePoll;
+import net.dv8tion.jda.api.entities.sticker.GuildSticker;
 import net.dv8tion.jda.api.requests.RestAction;
+import net.dv8tion.jda.api.requests.restaction.MessageCreateAction;
+import net.dv8tion.jda.api.utils.FileUpload;
+import net.dv8tion.jda.api.utils.messages.MessageCreateRequest;
 import net.dv8tion.jda.api.utils.messages.MessageEditData;
 import net.itsthesky.disky5.annotations.Effect;
 import net.itsthesky.disky5.annotations.docs.Documentation;
+import net.itsthesky.disky5.api.emotes.ImageSource;
+import net.itsthesky.disky5.api.messages.VoiceMessageAudio;
 import net.itsthesky.disky5.core.MessagePayloads;
+import net.itsthesky.disky5.descriptors.builders.MessageActionType;
+import okhttp3.MediaType;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -23,25 +32,71 @@ public final class MessageActions {
 
     private MessageActions() {}
 
-    @Effect("(post|dispatch) %string/embedbuilder/component/pollbuilder% (in|to) [the] [channel] %messagechannel%")
+    @Effect({
+        "(post|dispatch) %string/embedbuilder/component/pollbuilder/messageaction/guildsticker/fileupload% (in|to) [the] [channel] %messagechannel%",
+        "(post|dispatch) %fileuploads% (in|to) [the] [channel] %messagechannel%"})
     @Documentation(
         name = "Post Message",
-        description = {"Posts a text, an embed, a component or a poll in a message channel.",
-            "The sent message is discarded; build a message and read 'the result of' it to keep it."},
-        examples = {"post \"Hello world!\" to event-channel", "post {_embed} to event-channel", "post {_container} to event-channel"},
+        description = {"Posts a text, an embed, a component, a poll, a message builder, a guild sticker or one to "
+                + "ten files in a message channel.",
+            "The sent message is discarded; build a message and read 'the build result of' it to keep it.",
+            "A message builder made for that same channel is sent as it is. Posted elsewhere, its content, embeds, "
+                + "components, attachments, poll and mention settings are copied, but not its reply reference, TTS "
+                + "or silent flag.",
+            "A guild sticker can only be posted in a channel of its own guild. A file upload made from a local "
+                + "file can only be sent once: make a new one to send it again."},
+        examples = {"post \"Hello world!\" to event-channel", "post {_embed} to event-channel",
+            "post {_file} and {_other} to event-channel", "post sticker named \"wave\" in event-guild to event-channel"},
         since = "5.0.0-a1")
-    public static RestAction<Message> post(Object content, MessageChannel channel) {
+    public static RestAction<Message> post(Object[] content, MessageChannel channel) {
+        if (content.length == 1 && content[0] instanceof GuildSticker sticker) {
+            if (!(channel instanceof GuildMessageChannel guildChannel))
+                throw new IllegalArgumentException("a sticker can only be posted in a channel of its guild, "
+                    + "not in private messages");
+            return guildChannel.sendStickers(sticker);
+        }
+        if (content.length == 1 && content[0] instanceof MessageCreateAction builder
+            && builder.getChannel().getIdLong() == channel.getIdLong())
+            return MessageActionType.build(builder);
         return channel.sendMessage(MessagePayloads.toCreateData(content));
     }
 
-    @Effect("edit [the] [message] %message% (with|to show) %string/embedbuilder/component%")
+    @Effect("(post|dispatch) voice message %string/fileupload% (in|to) [the] [channel] %messagechannel%")
+    @Documentation(
+        name = "Post Voice Message",
+        description = {"Posts an audio file as a voice message, with its duration and waveform.",
+            "The audio is a local path, an http(s) URL or a file upload, holding OGG Opus (what Discord records) "
+                + "or uncompressed PCM WAV; other formats are refused. 20 MB at most, less if the guild's upload "
+                + "limit is lower.",
+            "The waveform of an OGG Opus file is an estimate from its bitrate. The bot needs the "
+                + "Send Voice Messages permission."},
+        examples = {"post voice message \"plugins/DiSky/hello.ogg\" to event-channel"},
+        since = "5.0.0-b3")
+    public static RestAction<Message> postVoiceMessage(Object audio, MessageChannel channel) {
+        byte[] data = ImageSource.read(audio, Message.MAX_FILE_SIZE, "audio file");
+        VoiceMessageAudio voice = VoiceMessageAudio.read(data);
+        FileUpload upload = FileUpload.fromData(data, "voice-message." + voice.extension())
+            .asVoiceMessage(MediaType.parse(voice.mimeType()), voice.waveform(), voice.seconds());
+        return channel.sendFiles(upload);
+    }
+
+    @Effect("edit [the] [message] %message% (with|to show) %string/embedbuilder/component/messageaction%")
     @Documentation(
         name = "Edit Message",
-        description = {"Replaces a message's content or embeds. Only the bot's own messages can be edited.",
-            "A text replaces the content, an embed replaces the embeds."},
-        examples = {"edit event-message to show \"Abracadabra!\"", "edit {_msg} to show {_embed}"},
+        description = {"Replaces the whole message: its content, embeds, components and attachments become exactly "
+                + "what you give, and everything you do not give is removed. So a text also removes the embeds, "
+                + "buttons and files, and an embed also removes the text.",
+            "To keep or combine several of them, edit with a message builder carrying all of them. Its channel, "
+                + "reply reference, TTS and silent flag are ignored, and a poll cannot be edited.",
+            "Only the bot's own messages can be edited, and a components V2 message cannot go back to V1."},
+        examples = {"edit event-message to show \"Abracadabra!\"", "edit {_msg} to show {_embed}",
+            "set {_b} to a new message with content \"Updated\" in event-channel",
+            "add {_embed} to embeds of {_b}",
+            "edit {_msg} to show {_b}"},
         since = "5.0.0-a1")
     public static RestAction<Message> edit(Message message, Object content) {
+        if (content instanceof MessageCreateRequest<?> builder && builder.getPoll() != null)
+            throw new IllegalArgumentException("a poll cannot be added to or changed on an existing message");
         return message.editMessage(MessageEditData.fromCreateData(MessagePayloads.toCreateData(content)));
     }
 
@@ -179,7 +234,8 @@ public final class MessageActions {
     @Effect("forward [the] [message] %message% to [the] [channel] %messagechannel%")
     @Documentation(
         name = "Forward Message",
-        description = "Forwards a message to another channel, creating a copy carrying the 'forwarded' marker.",
+        description = {"Forwards a message to another channel, creating a copy carrying the 'forwarded' marker.",
+            "To keep the copy, read 'the forwarded copy of %message% to %messagechannel%' with 'await'."},
         examples = {"forward event-message to {_channel}"},
         since = "5.0.0-a1")
     public static RestAction<Message> forward(Message message, MessageChannel channel) {

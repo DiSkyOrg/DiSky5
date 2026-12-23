@@ -51,6 +51,7 @@ import net.itsthesky.disky5.elements.expressions.getters.ExprEmoji;
 import net.itsthesky.disky5.elements.expressions.getters.ExprForumTag;
 import net.itsthesky.disky5.elements.expressions.getters.ExprMemberOfUser;
 import net.itsthesky.disky5.elements.expressions.getters.ExprStickerNamed;
+import net.itsthesky.disky5.elements.expressions.messages.ExprForwardedCopy;
 import net.itsthesky.disky5.elements.expressions.messages.ExprMessageHistory;
 import net.itsthesky.disky5.elements.expressions.permissions.ExprChannelPermissions;
 import net.itsthesky.disky5.elements.expressions.permissions.ExprPermissionOverride;
@@ -149,6 +150,7 @@ public final class DiSky5 extends JavaPlugin {
                 ExprRegisteredCommands.register();
                 ExprPollVoters.register();
                 ExprMessageHistory.register();
+                ExprForwardedCopy.register();
                 ExprChannelPermissions.register();
                 ExprPermissionOverride.register();
                 ExprEmoji.register();

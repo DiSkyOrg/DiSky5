@@ -2,6 +2,7 @@ package net.itsthesky.disky5.events.reaction;
 
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
+import net.dv8tion.jda.api.entities.MessageReaction;
 import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.entities.channel.Channel;
 import net.dv8tion.jda.api.entities.emoji.CustomEmoji;
@@ -22,7 +23,8 @@ import org.jetbrains.annotations.Nullable;
         name = "Reaction Remove",
         description = {
                 "Fired when an user remove a reaction from a specific message.",
-                "This will be fired, by default, both guild & private messages, use the 'event is from guild' condition to avoid confusion."
+                "This will be fired, by default, both guild & private messages, use the 'event is from guild' condition to avoid confusion.",
+                "'event-reaction' is the reaction object. It carries no count here: read it with 'await'."
         },
         examples = {
                 "on reaction remove:",
@@ -66,6 +68,11 @@ public final class EvtReactionRemove {
     @EventValue
     public static @Nullable CustomEmoji emote(MessageReactionRemoveEvent event) {
         return event.getEmoji() instanceof CustomEmoji custom ? custom : null;
+    }
+
+    @EventValue
+    public static MessageReaction reaction(MessageReactionRemoveEvent event) {
+        return event.getReaction();
     }
 
     // `reaction` is mandatory: a bare "the message" is Skript's own ExprChatMessage.

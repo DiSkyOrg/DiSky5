@@ -13,7 +13,9 @@ import org.skriptlang.skript.bukkit.lang.eventvalue.EventValue;
 import org.skriptlang.skript.bukkit.lang.eventvalue.EventValueRegistry;
 import ch.njol.util.Kleenean;
 import net.dv8tion.jda.api.entities.Message;
+import net.dv8tion.jda.api.entities.channel.middleman.GuildMessageChannel;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
+import net.dv8tion.jda.api.entities.sticker.GuildSticker;
 import net.dv8tion.jda.api.events.message.GenericMessageEvent;
 import net.dv8tion.jda.api.interactions.callbacks.IReplyCallback;
 import net.dv8tion.jda.api.utils.messages.MessageCreateData;
@@ -34,7 +36,9 @@ import org.jetbrains.annotations.Nullable;
         + "it is ignored outside interactions.",
     "'with reference' links the reply to a message, like Discord's own reply feature.",
     "A message builder can be replied with too: its content, embeds, attachments and poll are sent, "
-        + "its own channel is ignored. A component (a container, a row, a button...) is sent on its own."
+        + "its own channel is ignored. A component (a container, a row, a button...) is sent on its own.",
+    "One to ten file uploads can be replied with. A guild sticker too, but only in a message event: Discord "
+        + "does not allow stickers in an interaction reply."
 })
 @Examples({
     "reply with \"Hello world!\"",
@@ -51,7 +55,8 @@ public final class EffReplyWith extends AsyncEffect {
 
     public static void register() {
         ManualSyntax.effect(EffReplyWith.class,
-            "reply with [:hidden] %string/embedbuilder/messageaction/component/pollbuilder% [with [the] reference[d] [message] %-message%]");
+            "reply with [:hidden] %string/embedbuilder/messageaction/component/pollbuilder/guildsticker/fileupload% [with [the] reference[d] [message] %-message%]",
+            "reply with [:hidden] %fileuploads% [with [the] reference[d] [message] %-message%]");
     }
 
     @Override
@@ -84,12 +89,21 @@ public final class EffReplyWith extends AsyncEffect {
 
     @Override
     protected void execute(@NotNull Event event) {
-        Object raw = content.getSingle(event);
-        if (raw == null) {
+        Object[] raw = content.getArray(event);
+        if (raw.length == 0) {
             DiSkyRuntimeHandler.error(new IllegalArgumentException("the content of 'reply with' is not set"), node, event);
             return;
         }
         Message referenced = reference == null ? null : reference.getSingle(event);
+
+        if (raw.length == 1 && raw[0] instanceof GuildSticker sticker) {
+            try {
+                replyWithSticker(event, sticker, referenced);
+            } catch (Throwable t) {
+                DiSkyRuntimeHandler.error(t, node, event);
+            }
+            return;
+        }
 
         try (MessageCreateData data = MessagePayloads.toCreateData(raw)) {
             if (((DiSkyBukkitEvent) event).getJdaEvent() instanceof IReplyCallback callback) {
@@ -99,9 +113,7 @@ public final class EffReplyWith extends AsyncEffect {
                     callback.reply(data).setEphemeral(hidden).complete();
                 return;
             }
-            MessageChannel channel = ((DiSkyBukkitEvent) event).getJdaEvent() instanceof GenericMessageEvent message
-                ? message.getChannel()
-                : EventValues.getEventValue(event, MessageChannel.class, EventValues.TIME_NOW);
+            MessageChannel channel = replyChannel(event);
             if (channel == null) {
                 DiSkyRuntimeHandler.error(new IllegalStateException("this event has no channel to reply in"), node, event);
                 return;
@@ -113,6 +125,24 @@ public final class EffReplyWith extends AsyncEffect {
         } catch (Throwable t) {
             DiSkyRuntimeHandler.error(t, node, event);
         }
+    }
+
+    private void replyWithSticker(Event event, GuildSticker sticker, @Nullable Message referenced) {
+        if (((DiSkyBukkitEvent) event).getJdaEvent() instanceof IReplyCallback)
+            throw new IllegalStateException("a sticker cannot be sent in an interaction reply; "
+                + "use 'post %guildsticker% to event-channel' instead");
+        if (!(replyChannel(event) instanceof GuildMessageChannel channel))
+            throw new IllegalStateException("a sticker can only be sent in a channel of its guild");
+        var action = channel.sendStickers(sticker);
+        if (referenced != null)
+            action.setMessageReference(referenced);
+        action.complete();
+    }
+
+    private static @Nullable MessageChannel replyChannel(Event event) {
+        return ((DiSkyBukkitEvent) event).getJdaEvent() instanceof GenericMessageEvent message
+            ? message.getChannel()
+            : EventValues.getEventValue(event, MessageChannel.class, EventValues.TIME_NOW);
     }
 
     @Override

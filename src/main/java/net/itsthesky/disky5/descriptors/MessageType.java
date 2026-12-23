@@ -1,5 +1,6 @@
 package net.itsthesky.disky5.descriptors;
 
+import ch.njol.skript.util.Date;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Message;
@@ -21,6 +22,7 @@ import net.itsthesky.disky5.annotations.ConditionType;
 import net.itsthesky.disky5.annotations.Property;
 import net.itsthesky.disky5.annotations.SkriptType;
 import net.itsthesky.disky5.annotations.docs.Documentation;
+import net.itsthesky.disky5.core.Conversions;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -118,9 +120,8 @@ public final class MessageType {
     @Documentation(
             name = "Message Reactions",
             description = {
-                "Get every reaction of a message.",
-                "Because of Discord's limitation, we cannot get which user reacted with which "
-                    + "reaction, you'll have to count them yourself."
+                "Get every reaction of a message, as they were when the message was received or fetched.",
+                "Each one is a reaction object: its emoji, counts and (with 'await') the users who added it."
             },
             examples = "reactions of event-message",
             since = "5.0.0-a1"
@@ -266,6 +267,38 @@ public final class MessageType {
     public static boolean pinned(Object target) {
         return target instanceof Message m ? m.isPinned()
                 : target instanceof ThreadChannel thread && thread.isPinned();
+    }
+
+    @Condition(property = "(published|crossposted)", type = ConditionType.BE)
+    @Documentation(
+            name = "Message is Published",
+            description = "Whether an announcement message has been published (crossposted) to the channels "
+                    + "following its channel. It is read from the message as it was received or fetched, so "
+                    + "publishing does not change a message you already hold.",
+            examples = "if event-message is published:",
+            since = "5.0.0-b3"
+    )
+    public static boolean published(Message m) {
+        return m.getFlags().contains(Message.MessageFlag.CROSSPOSTED);
+    }
+
+    @Property.Retrieve("pinned date")
+    @Documentation(
+            name = "Message Pinned Date",
+            description = {"The date a pinned message was pinned at. It is looked up in the pins of the "
+                    + "message's channel, so it needs 'await'.",
+                    "Errors if the message is not pinned."},
+            examples = {"await set {_pins::*} to pinned messages of event-channel",
+                    "await set {_date} to pinned date of {_pins::1}"},
+            since = "5.0.0-b3"
+    )
+    public static Date pinnedDate(Message message) {
+        return message.getChannel().retrievePinnedMessages().stream()
+                .filter(pin -> pin.getMessage().getIdLong() == message.getIdLong())
+                .findFirst()
+                .map(pin -> Conversions.date(pin.getTimePinned()))
+                .orElseThrow(() -> new IllegalStateException(
+                        "this message is not pinned in its channel, so it has no pinned date"));
     }
 
     @Condition(property = "ephemeral", type = ConditionType.BE)
