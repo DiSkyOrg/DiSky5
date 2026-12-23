@@ -55,13 +55,13 @@ public final class RoleActions {
         return shift(role, times, false);
     }
 
-    // Uses moveTo on JDA's own order list, not moveUp/moveDown: that list is ascending and excludes
-    // @everyone, so JDA's "up" is a position decrease. Target index is clamped to the roles the bot
-    // can actually reorder, so hitting the top or bottom is a no-op instead of a throw.
+    // modifyRolePositions() without 'true' starts from the highest role, which inverts every move.
+    // Target index is clamped to the roles the bot can actually reorder, so hitting the top or bottom
+    // is a no-op instead of a throw.
     private static RestAction<Void> shift(Role role, @Nullable Number times, boolean up) {
         Guild guild = role.getGuild();
         Member self = guild.getSelfMember();
-        RoleOrderAction action = guild.modifyRolePositions().selectPosition(role);
+        RoleOrderAction action = guild.modifyRolePositions(true).selectPosition(role);
         List<Role> order = action.getCurrentOrder();
 
         int highest = -1;
@@ -101,7 +101,7 @@ public final class RoleActions {
         if (role.getGuild().getIdLong() != target.getGuild().getIdLong())
             throw new IllegalArgumentException("both roles must belong to the same guild (got '"
                 + role.getGuild().getName() + "' and '" + target.getGuild().getName() + "')");
-        return role.getGuild().modifyRolePositions();
+        return role.getGuild().modifyRolePositions(true);
     }
 
     private static int steps(@Nullable Number times) {
